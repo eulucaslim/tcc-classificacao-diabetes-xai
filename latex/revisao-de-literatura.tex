@@ -1,0 +1,85 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx}
+\usepackage[top=3cm,left=3cm,right=2cm,bottom=2cm]{geometry}
+\usepackage{setspace,indentfirst,microtype}
+\usepackage[authoryear,round,semicolon]{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{1.25cm}
+\setlength{\bibhang}{0pt}
+\setlength{\bibsep}{12pt}
+\onehalfspacing
+
+% ABNT NBR 10520:2023: "e" no texto corrido, ";" dentro dos parênteses
+\newcommand{\Khokhar}{Khokhar, Gravino e Palomba (\citeyear{khokhar2025})}
+\newcommand{\Phongying}{Phongying e Hiriote (\citeyear{phongying2023})}
+\newcommand{\etal}{\textit{et al.}}
+
+\begin{document}
+
+\begin{center}
+\textbf{Classificação multiclasse de diabetes, pré-diabetes e não diabetes por meio de aprendizado de máquina interpretável}
+\end{center}
+
+\section*{Revisão de literatura}
+
+No Brasil, o diabetes representa uma questão importante para a saúde pública. De acordo com a Pesquisa Nacional de Saúde (PNS) de 2019, 7,7\% das pessoas com 18 anos ou mais relataram diagnóstico médico de diabetes, o equivalente a cerca de 12,3 milhões de brasileiros \citep{ibge2020}. O pré-diabetes também merece atenção por ser uma condição intermediária, em que a glicose no sangue está acima dos valores considerados normais, mas ainda não atinge os critérios de diagnóstico do diabetes. Nessa fase, existe a possibilidade de retorno aos níveis normais de glicose, principalmente com mudanças no estilo de vida, o que torna relevante identificar o risco antes da progressão da doença \citep{brasil,lalani2025}.
+
+O uso de inteligência artificial e aprendizado de máquina na área da saúde tem apresentado diferentes possibilidades para auxiliar na identificação e previsão do diabetes. As pesquisas nessa área utilizam dados clínicos, biológicos e de estilo de vida para construir modelos capazes de reconhecer pessoas com maior risco de desenvolver a doença. Entre as aplicações estudadas estão a identificação do pré-diabetes, a detecção precoce do diabetes tipo 1 e a análise de fatores relacionados ao diabetes tipo 2. Além dos resultados obtidos nas previsões, questões como validação, desbalanceamento dos dados e interpretação das decisões dos modelos também precisam ser consideradas \citep{lalani2025,mittal2025,khokhar2025}.
+
+A identificação antecipada do risco aparece em pesquisas que abordam diferentes situações relacionadas ao diabetes. \citet{lalani2025} realizaram uma revisão de escopo com 149 estudos sobre o uso de inteligência artificial e aprendizado de máquina no pré-diabetes. A maior parte dos trabalhos estava voltada para a previsão dessa condição e de sua possível progressão para o diabetes, embora também tenham sido encontradas aplicações relacionadas ao manejo e a intervenções no estilo de vida. Em outro contexto, \citet{mittal2025} analisaram dez estudos sobre a detecção precoce do diabetes tipo 1. Nesses trabalhos, foram utilizados dados clínicos, genéticos, biomarcadores e informações do monitoramento contínuo da glicose, com resultados que chegaram a uma AUC de 0,993 em modelos específicos por sexo. Apesar de tratarem de públicos e objetivos diferentes, as duas revisões mostram o potencial dos modelos para auxiliar na identificação de riscos.
+
+Entretanto, um bom desempenho nas métricas não significa, necessariamente, que o modelo terá os mesmos resultados em outras situações. \citet{lalani2025} observaram que poucos estudos realizaram validação externa ou comparação com métodos tradicionais, o que dificulta a aplicação mais ampla dessas ferramentas na prática clínica. \citet{mittal2025} também destacaram limitações relacionadas à diversidade dos dados e à utilização dos modelos em diferentes populações. Esses resultados reforçam a importância de analisar não apenas os valores de acurácia ou AUC, mas também a forma como os dados foram obtidos e como as previsões foram avaliadas.
+
+A origem e a qualidade dos dados são, por isso, parte do problema. \citet{li2026} apontaram a falta de grandes conjuntos de dados reais como um obstáculo para as pesquisas sobre diabetes e disponibilizaram um conjunto com 5.922 registros e 190 atributos, coletado em um hospital de Xangai em 2012. Entre os atributos há uma classificação da glicemia em três categorias (normal, pré-diabetes e diabetes), próxima da divisão adotada neste trabalho, embora os registros venham de um serviço especializado em diabetes, e não da população geral. A definição das classes também exige cuidado. \citet{thomas2022} avaliaram abordagens publicadas para diferenciar o diabetes tipo 1 do tipo 2 em pessoas tratadas com insulina, em dados de pesquisa sem biomarcadores de classificação, e encontraram acurácias entre 71\% e 88\% no UK Biobank e entre 68\% e 88\% na coorte DARE. Mesmo tratando de outra tarefa, o estudo mostra que o critério usado para definir cada classe pode introduzir erros antes do treinamento de qualquer modelo.
+
+Outro aspecto presente na literatura é a escolha dos algoritmos utilizados. Na revisão sistemática de \Khokhar, que reuniu 53 estudos, foram identificadas técnicas como SVM, XGBoost, Regressão Logística e redes neurais convolucionais. Os autores observaram que o desempenho dessas técnicas pode variar conforme o conjunto de dados e os procedimentos de treinamento e validação. Já \citet{khan2026} compararam Regressão Logística, Naive Bayes, AdaBoost e XGBoost utilizando o Pima Indians Diabetes Dataset. \Phongying, por sua vez, compararam Árvore de Decisão, Random Forest, SVM e KNN em 20.227 registros do Departamento de Serviços Médicos de Bangkok, coletados entre 2019 e 2021. O melhor resultado foi o do Random Forest, com 97,5\% de acurácia e 96,6\% de \textit{recall}, após o ajuste de hiperparâmetros e a inclusão de interações entre as características. Considerando os três trabalhos, percebe-se que a avaliação dos algoritmos precisa levar em conta as características dos dados e as condições em que os modelos são testados, em vez de considerar apenas um resultado isolado.
+
+A interpretação das previsões também recebe atenção nesses estudos. \Khokhar{} identificaram o uso de técnicas de inteligência artificial explicável, como SHAP, LIME e Grad-CAM, além de apontarem dificuldades para compreender algumas decisões realizadas pelos modelos. Um exemplo de aplicação dessa abordagem aparece no trabalho de \citet{lugner2024}, que utilizou o algoritmo XGBoost e dados do UK Biobank para identificar os fatores mais importantes na previsão do diabetes tipo 2. A análise começou com 419 variáveis e utilizou SHAP para verificar a influência das características nas previsões. Entre os fatores de maior importância estavam HbA1c, índice de massa corporal, circunferência abdominal, glicose no sangue e histórico familiar de diabetes.
+
+No estudo de \citet{lugner2024}, o modelo completo apresentou ROC-AUC de aproximadamente 0,90, enquanto outro modelo, utilizando somente as dez características consideradas mais importantes, alcançou cerca de 0,88. Essa diferença mostra que foi possível reduzir a quantidade de informações utilizadas sem uma queda acentuada no desempenho observado naquele conjunto de dados. A preocupação com a interpretação também está presente em \citet{khan2026}, que utilizaram SHAP para tornar mais compreensível a influência das variáveis nas previsões. \citet{tasin2022} combinaram SHAP e LIME para explicar um modelo XGBoost treinado com o Pima Indians Diabetes Dataset e com dados de 203 mulheres de Bangladesh. O SHAP foi usado para mostrar a importância das características no modelo, e o LIME, para explicar previsões individuais, como a de uma pessoa classificada com diabetes por apresentar glicose acima de 140,25 e mais de seis gestações. Assim, os trabalhos apresentam a interpretabilidade não apenas como uma forma de explicar resultados, mas também como um recurso para analisar quais características têm maior participação nas decisões dos modelos.
+
+Além da interpretação, o desbalanceamento entre as classes é apontado como uma dificuldade recorrente. \Khokhar{} destacaram esse problema entre as limitações encontradas nos estudos de predição do diabetes. O trabalho de \citet{obeidat2025} mostra como ele pode ficar escondido na acurácia geral. Com 89.540 registros de um conjunto público, a rede neural dos autores alcançou 96,8\% de acurácia no teste, mas identificou corretamente 99,7\% das pessoas sem diabetes e apenas 64,4\% das pessoas com diabetes, que eram cerca de 8\% dos registros de teste.
+
+Uma forma de lidar com essa diferença é gerar dados sintéticos da classe minoritária. \citet{tasin2022} compararam as técnicas SMOTE e ADASYN, aplicadas somente aos dados de treinamento, e obtiveram o melhor resultado com XGBoost e ADASYN, com 81\% de acurácia, F1 de 0,81 e AUC de 0,84. \citet{khan2026} trataram essa questão utilizando a técnica SMOTE em um conjunto com 768 registros e aplicaram validação cruzada estratificada em dez partes. Os dados sintéticos foram utilizados somente durante o treinamento, mantendo a avaliação separada desse processo. O estudo apresentou acurácia de aproximadamente 94\% no conjunto de teste original e relatou melhorias na identificação dos casos pertencentes à classe minoritária. Esses resultados indicam a importância de avaliar o comportamento do modelo em cada classe, principalmente quando há diferenças na quantidade de registros disponíveis.
+
+De modo geral, os estudos discutidos mostram que o aprendizado de máquina pode contribuir para a previsão e identificação do diabetes, mas cada pesquisa aborda uma parte específica do problema. \citet{lalani2025} concentraram-se no pré-diabetes, \citet{mittal2025} analisaram a detecção precoce do diabetes tipo 1 e \citet{lugner2024} investigaram fatores associados ao diabetes tipo 2. \citet{li2026} e \citet{thomas2022} chamaram atenção para a disponibilidade dos dados e a definição das classes. Por sua vez, \Khokhar, \citet{khan2026}, \citet{tasin2022}, \Phongying{} e \citet{obeidat2025} trouxeram contribuições relacionadas à escolha dos algoritmos, à validação, ao desbalanceamento e à interpretação das previsões. Os quatro últimos, porém, classificaram apenas a presença ou a ausência de diabetes, sem separar o pré-diabetes. Esses resultados ajudam a definir aspectos que precisam ser observados na construção e na avaliação de um modelo, sem permitir concluir que abordagens multiclasse estejam ausentes da literatura.
+
+Nesse contexto, a proposta deste trabalho é investigar a classificação multiclasse de diabetes, pré-diabetes e não diabetes por meio de aprendizado de máquina interpretável. O objetivo é analisar a capacidade dos modelos de diferenciar essas três categorias, considerando tanto o desempenho geral quanto a identificação de cada classe. A pesquisa também pretende observar os efeitos do desbalanceamento dos dados e a contribuição de técnicas de interpretação para compreender as características associadas às previsões. Dessa forma, o foco está em avaliar esses aspectos de maneira conjunta, tomando como base as limitações e possibilidades apresentadas pelos estudos discutidos.
+
+\bigskip
+\renewcommand{\refname}{Referências}
+\begin{thebibliography}{99}
+\singlespacing\raggedright
+
+% CONFERIR: página não pôde ser aberta; confirmar o endereço usado e a data de acesso
+\bibitem[{Brasil([s.~d.])}]{brasil} BRASIL. Ministério da Saúde. \textbf{Diabetes}. Brasília, DF: Ministério da Saúde, [s.~d.]. Disponível em: \url{https://www.gov.br/saude/pt-br/assuntos/diabetes}. Acesso em: [conferir].
+
+\bibitem[IBGE(2020)]{ibge2020} IBGE. \textbf{Pesquisa Nacional de Saúde 2019}: percepção do estado de saúde, estilos de vida, doenças crônicas e saúde bucal: Brasil e grandes regiões. Rio de Janeiro: IBGE, 2020. 113~p. ISBN 978-65-87201-33-7. Disponível em: \url{https://biblioteca.ibge.gov.br/visualizacao/livros/liv101764.pdf}. Acesso em: 26 dez. 2026.
+
+\bibitem[Khan \etal(2026)]{khan2026} KHAN, Talha Farooq \etal{} A comparative and interpretable machine learning framework for reliable diabetes risk prediction. \textbf{Scientific Reports}, v.~16, n.~1, art. 31218, 2026. DOI: \url{https://doi.org/10.1038/s41598-026-61038-z}.
+
+\bibitem[Khokhar; Gravino; Palomba(2025)]{khokhar2025} KHOKHAR, Pir Bakhsh; GRAVINO, Carmine; PALOMBA, Fabio. Advances in artificial intelligence for diabetes prediction: insights from a systematic literature review. \textbf{Artificial Intelligence in Medicine}, v.~164, art. 103132, 2025. DOI: \url{https://doi.org/10.1016/j.artmed.2025.103132}.
+
+\bibitem[Lalani \etal(2025)]{lalani2025} LALANI, Benjamin \etal{} Applications of artificial intelligence and machine learning in prediabetes: a scoping review. \textbf{Journal of Diabetes Science and Technology}, v.~20, n.~6, p.~1915--1932, 2025. DOI: \url{https://doi.org/10.1177/19322968251351995}.
+
+\bibitem[Li \etal(2026)]{li2026} LI, Jiandun \etal{} A bimodal dataset for diabetes research. \textbf{Scientific Data}, v.~13, art. 652, 2026. DOI: \url{https://doi.org/10.1038/s41597-026-06923-y}.
+
+\bibitem[Lugner \etal(2024)]{lugner2024} LUGNER, Moa \etal{} Identifying top ten predictors of type 2 diabetes through machine learning analysis of UK Biobank data. \textbf{Scientific Reports}, v.~14, art. 2102, 2024. DOI: \url{https://doi.org/10.1038/s41598-024-52023-5}.
+
+\bibitem[Mittal \etal(2025)]{mittal2025} MITTAL, Rahul \etal{} Harnessing machine learning, a subset of artificial intelligence, for early detection and diagnosis of type 1 diabetes: a systematic review. \textbf{International Journal of Molecular Sciences}, v.~26, n.~9, art. 3935, 2025. DOI: \url{https://doi.org/10.3390/ijms26093935}.
+
+\bibitem[Obeidat \etal(2025)]{obeidat2025} OBEIDAT, Nour \etal{} Machine learning-based classification of diabetes: model accuracy, feature importance, and clinical implications. \textbf{Acta Informatica Medica}, v.~33, n.~4, p.~279--283, 2025. DOI: \url{https://doi.org/10.5455/aim.2025.33.279-283}.
+
+\bibitem[Phongying; Hiriote(2023)]{phongying2023} PHONGYING, Methaporn; HIRIOTE, Sasiprapa. Diabetes classification using machine learning techniques. \textbf{Computation}, v.~11, n.~5, art. 96, 2023. DOI: \url{https://doi.org/10.3390/computation11050096}.
+
+\bibitem[Tasin \etal(2022)]{tasin2022} TASIN, Isfafuzzaman \etal{} Diabetes prediction using machine learning and explainable AI techniques. \textbf{Healthcare Technology Letters}, v.~10, n.~1-2, p.~1--10, 2022. DOI: \url{https://doi.org/10.1049/htl2.12039}.
+
+\bibitem[Thomas \etal(2022)]{thomas2022} THOMAS, Nicholas~J. \etal{} Identifying type 1 and 2 diabetes in research datasets where classification biomarkers are unavailable: assessing the accuracy of published approaches. \textbf{Journal of Clinical Epidemiology}, v.~153, p.~34--44, 2022. DOI: \url{https://doi.org/10.1016/j.jclinepi.2022.10.022}.
+
+\end{thebibliography}
+\end{document}

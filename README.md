@@ -14,13 +14,15 @@ Investigar a classificação multiclasse de diabetes, pré-diabetes e não diabe
 
 | Arquivo | Descrição |
 | --- | --- |
-| [docs/revisao-de-literatura.md](docs/revisao-de-literatura.md) | Revisão de literatura |
+| [latex/revisao-de-literatura.pdf](latex/revisao-de-literatura.pdf) | Revisão de literatura atual, com os artigos do fichamento e as referências ([fonte LaTeX](latex/revisao-de-literatura.tex)) |
+| [docs/revisao-de-literatura.md](docs/revisao-de-literatura.md) | Primeira versão da revisão de literatura |
 | [docs/fichamento.md](docs/fichamento.md) | Fichamento de cinco artigos sobre aprendizado de máquina e diabetes |
 
 ## Situação atual
 
 - [x] Fichamento dos primeiros artigos
 - [x] Primeira versão da revisão de literatura
+- [x] Fichamento integrado à revisão, em LaTeX
 - [ ] Escolha do conjunto de dados
 - [ ] Treinamento e avaliação dos modelos
 - [ ] Interpretação das previsões
