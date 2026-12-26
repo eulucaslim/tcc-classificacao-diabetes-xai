@@ -1,0 +1,1 @@
+{"parametros": {"max_depth": 14, "max_features": "sqrt", "min_samples_leaf": 4, "n_estimators": 399}, "f1_macro_interno": 0.48407588223001596}

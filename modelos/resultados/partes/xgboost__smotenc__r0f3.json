@@ -1,0 +1,1 @@
+{"parametros": {"colsample_bytree": 0.6263161228404144, "learning_rate": 0.16161583035650326, "max_depth": 3, "min_child_weight": 10, "n_estimators": 309, "subsample": 0.9190383160202076}, "f1_macro_interno": 0.4479276337961965}

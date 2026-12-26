@@ -1,0 +1,11 @@
+# Dados linha a linha (uma pessoa por linha): baixar da fonte ou gerar com os scripts
+datasets/**/Dataset for diabetes research.csv
+datasets/**/dados_*.csv
+modelos/resultados/partes/*.csv
+modelos/resultados/casos_shap_lime.csv
+
+# PDFs dos artigos
+artigos*/
+
+__pycache__/
+.venv/

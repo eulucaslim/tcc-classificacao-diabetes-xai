@@ -15,6 +15,8 @@ Investigar a classificação multiclasse de diabetes, pré-diabetes e não diabe
 | Arquivo | Descrição |
 | --- | --- |
 | [latex/revisao-de-literatura.pdf](latex/revisao-de-literatura.pdf) | Revisão de literatura atual, com os artigos do fichamento e as referências ([fonte LaTeX](latex/revisao-de-literatura.tex)) |
+| [modelos/](modelos/) | Código de treino, avaliação e explicação (SHAP e LIME), com os resultados preliminares |
+| [datasets/xangai-li-2026/](datasets/xangai-li-2026/) | Preparação dos dados e instruções para baixar o dataset |
 | [docs/revisao-de-literatura.md](docs/revisao-de-literatura.md) | Primeira versão da revisão de literatura |
 | [docs/fichamento.md](docs/fichamento.md) | Fichamento de cinco artigos sobre aprendizado de máquina e diabetes |
 
@@ -23,9 +25,11 @@ Investigar a classificação multiclasse de diabetes, pré-diabetes e não diabe
 - [x] Fichamento dos primeiros artigos
 - [x] Primeira versão da revisão de literatura
 - [x] Fichamento integrado à revisão, em LaTeX
-- [ ] Escolha do conjunto de dados
-- [ ] Treinamento e avaliação dos modelos
-- [ ] Interpretação das previsões
+- [x] Escolha do conjunto de dados (Li et al., 2026)
+- [x] Treinamento e avaliação preliminares de cinco modelos
+- [x] Interpretação preliminar das previsões
+- [ ] Confirmação do critério de diagnóstico (OMS ou ADA) e das variáveis com a orientação
+- [ ] Resultados finais
 - [ ] Texto final em LaTeX
 
-Ainda não há código, conjunto de dados nem resultados neste repositório.
+**Os resultados são preliminares:** podem mudar quando o critério de diagnóstico e a lista de variáveis forem confirmados. O dataset não está incluído aqui; deve ser baixado da fonte.

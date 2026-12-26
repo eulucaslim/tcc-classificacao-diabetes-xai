@@ -1,0 +1,7 @@
+a,b,diferenca_f1_macro,p,p_bonferroni
+regressao_logistica / pesos,regressao_logistica / nenhuma,0.0325,0.0202,0.1212
+regressao_logistica / smotenc,regressao_logistica / nenhuma,0.0242,0.0506,0.3034
+xgboost / pesos,xgboost / nenhuma,0.0514,0.0002,0.0014
+xgboost / smotenc,xgboost / nenhuma,0.0045,0.7758,1.0000
+regressao_logistica / pesos,regressao_logistica / smotenc,0.0084,0.1126,0.6754
+xgboost / pesos,xgboost / smotenc,0.0469,0.0008,0.0051

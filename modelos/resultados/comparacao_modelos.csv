@@ -1,0 +1,5 @@
+a,b,diferenca_f1_macro,p,p_bonferroni
+xgboost / pesos,regressao_logistica / pesos,0.0543,0.0000,0.0000
+random_forest / pesos,regressao_logistica / pesos,0.0513,0.0000,0.0001
+svm / pesos,regressao_logistica / pesos,0.0179,0.0828,0.3313
+arvore_decisao / pesos,regressao_logistica / pesos,-0.0550,0.0019,0.0076

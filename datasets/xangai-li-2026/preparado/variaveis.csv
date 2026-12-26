@@ -1,0 +1,191 @@
+﻿coluna,decisao,motivo,descricao,ausentes_pct
+Gender,mantida,,"Sexo (1 = homem, 0 = mulher; código original 1/2 convertido)",0.0
+Age,mantida,,Idade (anos),0.0
+Height,mantida,,Altura (cm),1.7
+BMI,mantida,,Índice de massa corporal (kg/m²),1.9
+waist1,mantida,,Circunferência da cintura (cm),1.7
+hip,mantida,,Circunferência do quadril (cm),1.7
+Fat,mantida,,Gordura corporal (%),2.1
+HR,mantida,,Frequência cardíaca (bpm),3.3
+Bpsys,mantida,,Pressão sistólica (mmHg),2.0
+Bpdia,mantida,,Pressão diastólica (mmHg),2.0
+FINS,mantida,,Insulina em jejum,0.6
+FCP,mantida,,Peptídeo C em jejum,0.6
+ALT,mantida,,"ALT, enzima do fígado",0.3
+AST,mantida,,"AST, enzima do fígado",0.3
+GGT,mantida,,Gama-GT,0.9
+ALP,mantida,,Fosfatase alcalina,0.3
+TBIL,mantida,,Bilirrubina total,0.3
+DBIL,mantida,,Bilirrubina direta,0.3
+TP,mantida,,Proteína total,0.3
+ALB,mantida,,Albumina,0.3
+HbsAg,mantida,,Antígeno da hepatite B (1 = positivo),0.6
+CHOL,mantida,,Colesterol total,0.3
+TG,mantida,,Triglicerídeos,0.3
+HDL,mantida,,Colesterol HDL,0.3
+LDL,mantida,,Colesterol LDL,0.3
+BUN,mantida,,Ureia (nitrogênio ureico),0.3
+SCRE,mantida,,Creatinina no sangue,0.9
+SUA,mantida,,Ácido úrico,1.8
+UMAUCR,mantida,,Relação albumina/creatinina na urina,1.2
+WBC,mantida,,Leucócitos,1.1
+NEUTcount,mantida,,Neutrófilos (contagem),1.4
+LYMPHcount,mantida,,Linfócitos (contagem),7.6
+MONOcount,mantida,,Monócitos (contagem),1.4
+EOcount,mantida,,Eosinófilos (contagem),7.6
+BASOcount,mantida,,Basófilos (contagem),7.6
+RBC,mantida,,Hemácias,1.1
+HGB,mantida,,Hemoglobina,1.1
+MCV,mantida,,Volume corpuscular médio,1.1
+RDWCV,mantida,,Variação do tamanho das hemácias (RDW-CV),1.1
+PLT,mantida,,Plaquetas,1.1
+MPV,mantida,,Volume plaquetário médio,7.7
+PDW,mantida,,Variação do tamanho das plaquetas (PDW),1.6
+DMfamilyHistory,mantida,,Histórico familiar de diabetes (1 = sim),6.3
+Smoking,mantida,,"Tabagismo (1 = não, 2 = às vezes, 3 = regular)",6.7
+Drinking,mantida,,"Consumo de álcool (1 = não, 2 = às vezes, 3 = regular)",8.2
+Tea,mantida,,"Consumo de chá (1 = não, 2 = às vezes, 3 = regular)",12.8
+FPG,excluída,Vazamento: define ou repete o diagnóstico,,0.0
+PG2h,excluída,Vazamento: define ou repete o diagnóstico,,0.7
+GLU,excluída,Vazamento: define ou repete o diagnóstico,,92.1
+DMhis,excluída,Vazamento: define ou repete o diagnóstico,,0.0
+DM,excluída,Vazamento: define ou repete o diagnóstico,,0.0
+DMnew3class,excluída,Vazamento: define ou repete o diagnóstico,,94.8
+PGclass3,excluída,Vazamento: define ou repete o diagnóstico,,0.0
+PGclass6,excluída,Vazamento: define ou repete o diagnóstico,,0.0
+FPGover7,excluída,Vazamento: define ou repete o diagnóstico,,0.0
+P2PGover11,excluída,Vazamento: define ou repete o diagnóstico,,0.7
+GAstudy,excluída,Vazamento: define ou repete o diagnóstico,,14.2
+DMhighrisk,excluída,Vazamento: define ou repete o diagnóstico,,30.5
+VAR00001,excluída,"Vazamento: o valor 9 nunca aparece em pessoas da classe normal, e o dicionário não explica a coluna",,0.0
+HomaIR,excluída,Vazamento: calculada com a glicose,,0.6
+Homaβ,excluída,Vazamento: calculada com a glicose,,0.6
+ISIGutt,excluída,Vazamento: calculada com a glicose,,0.5
+HbA1c,excluída,Vazamento: mede a glicemia por outro caminho,,9.3
+HPLC,excluída,Vazamento: mede a glicemia por outro caminho,,72.9
+A1cover6575,excluída,Vazamento: mede a glicemia por outro caminho,,9.1
+GA,excluída,Vazamento: mede a glicemia por outro caminho,,0.5
+ThalussemiaHPLC,excluída,Vazamento: mede a glicemia por outro caminho,,97.5
+INS2h,excluída,Vazamento: vem do mesmo teste de sobrecarga de glicose,,1.7
+CP2h,excluída,Vazamento: vem do mesmo teste de sobrecarga de glicose,,1.7
+DN,excluída,Vazamento: complicação do diabetes ou exame feito por causa dele,,2.0
+DR,excluída,Vazamento: complicação do diabetes ou exame feito por causa dele,,4.8
+DRyd,excluída,Vazamento: complicação do diabetes ou exame feito por causa dele,,0.0
+EyeDia,excluída,Vazamento: complicação do diabetes ou exame feito por causa dele,,0.0
+DF,excluída,Vazamento: complicação do diabetes ou exame feito por causa dele,,3.8
+MADPN,excluída,Vazamento: complicação do diabetes ou exame feito por causa dele,,3.8
+TFDPN,excluída,Vazamento: complicação do diabetes ou exame feito por causa dele,,3.9
+Known,excluída,"Risco de vazamento: conhecimento ou exame prévio sobre diabetes, com 58% a 78% de respostas 'não sabe'",,0.0
+OPD,excluída,"Risco de vazamento: conhecimento ou exame prévio sobre diabetes, com 58% a 78% de respostas 'não sabe'",,0.0
+ToChilren,excluída,"Risco de vazamento: conhecimento ou exame prévio sobre diabetes, com 58% a 78% de respostas 'não sabe'",,0.0
+DietExcise,excluída,"Risco de vazamento: conhecimento ou exame prévio sobre diabetes, com 58% a 78% de respostas 'não sabe'",,0.0
+Compl,excluída,"Risco de vazamento: conhecimento ou exame prévio sobre diabetes, com 58% a 78% de respostas 'não sabe'",,0.0
+Check,excluída,"Risco de vazamento: conhecimento ou exame prévio sobre diabetes, com 58% a 78% de respostas 'não sabe'",,0.0
+GlucoseLev,excluída,"Risco de vazamento: conhecimento ou exame prévio sobre diabetes, com 58% a 78% de respostas 'não sabe'",,0.0
+Data,excluída,"Identificação, filtro ou coluna vazia",,0.0
+NO,excluída,"Identificação, filtro ou coluna vazia",,0.0
+filter,excluída,"Identificação, filtro ou coluna vazia",,19.3
+GAnum,excluída,"Identificação, filtro ou coluna vazia",,6.0
+CDSMS,excluída,"Identificação, filtro ou coluna vazia",,100.0
+Age3Group,excluída,Redundante: faixa de uma variável contínua,,0.0
+AgeGroup,excluída,Redundante: faixa de uma variável contínua,,0.0
+BMI4Class,excluída,Redundante: faixa de uma variável contínua,,1.9
+overweight,excluída,Redundante: faixa de uma variável contínua,,1.9
+obesity,excluída,Redundante: faixa de uma variável contínua,,1.9
+WGOCobBMI,excluída,Redundante: faixa de uma variável contínua,,1.9
+BMI25,excluída,Redundante: faixa de uma variável contínua,,1.9
+WC9085,excluída,Redundante: faixa de uma variável contínua,,1.7
+WC8580,excluída,Redundante: faixa de uma variável contínua,,1.7
+WC9080,excluída,Redundante: faixa de uma variável contínua,,1.7
+BP13085,excluída,Redundante: faixa de uma variável contínua,,1.9
+WHO1999hbp,excluída,Redundante: faixa de uma variável contínua,,1.9
+Fat2Class,excluída,Redundante: faixa de uma variável contínua,,2.1
+Fat3Class,excluída,Redundante: faixa de uma variável contínua,,2.1
+ALTn,excluída,Redundante: faixa de uma variável contínua,,0.3
+TBILn,excluída,Redundante: faixa de uma variável contínua,,0.3
+TGdis,excluída,Redundante: faixa de uma variável contínua,,0.3
+DysHDLIDFNCEP,excluída,Redundante: faixa de uma variável contínua,,0.3
+JCDHDLdis,excluída,Redundante: faixa de uma variável contínua,,0.3
+CDSdyelip,excluída,Redundante: faixa de uma variável contínua,,0.3
+highCr,excluída,Redundante: faixa de uma variável contínua,,0.9
+HighUA,excluída,Redundante: faixa de uma variável contínua,,1.8
+HighUmALB,excluída,Redundante: faixa de uma variável contínua,,1.0
+ACR3degree,excluída,Redundante: faixa de uma variável contínua,,1.2
+HighACR,excluída,Redundante: faixa de uma variável contínua,,1.2
+Hb4per,excluída,Redundante: faixa de uma variável contínua,,1.1
+FIB4n,excluída,Redundante: faixa de uma variável contínua,,1.3
+Anemia,excluída,Redundante: faixa de uma variável contínua,,1.1
+ThalussemiaAND,excluída,Redundante: faixa de uma variável contínua,,0.4
+ThalussemiaOR,excluída,Redundante: faixa de uma variável contínua,,1.1
+GFR5lev,excluída,Redundante: faixa de uma variável contínua,,1.1
+GFR6levG5,excluída,Redundante: faixa de uma variável contínua,,1.1
+EUGFRabACR012,excluída,Redundante: faixa de uma variável contínua,,2.2
+EUGFR90UACR01,excluída,Redundante: faixa de uma variável contínua,,2.0
+EUGFR60abACR012,excluída,Redundante: faixa de uma variável contínua,,2.2
+UACRGFR,excluída,Redundante: faixa de uma variável contínua,,0.2
+Smoking2,excluída,Redundante: faixa de uma variável contínua,,6.7
+Drinking2,excluída,Redundante: faixa de uma variável contínua,,8.2
+Weight,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.9
+Waist2,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.8
+WHR,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.7
+ASTALT,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,0.3
+IDBIL,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,0.3
+GLO,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,0.3
+AG,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,0.3
+FIB4,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.3
+GFR,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.1
+UCRE,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.2
+UmALB,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.0
+LYMPH,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,7.6
+BASO,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,7.6
+EO,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,7.6
+MONO,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.4
+NEUT,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.4
+HCT,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.1
+MCH,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.1
+MCHC,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.1
+RDWSD,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,7.6
+PCT,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,1.6
+ALT.1,excluída,Redundante: calculada a partir de variáveis mantidas ou quase igual a uma delas,,0.0
+leg,excluída,Mais de 15% de valores ausentes ou 'não sabe',,21.0
+LC,excluída,Mais de 15% de valores ausentes ou 'não sabe',,19.7
+LCcount,excluída,Mais de 15% de valores ausentes ou 'não sabe',,19.7
+ALY,excluída,Mais de 15% de valores ausentes ou 'não sabe',,19.7
+ALYcount,excluída,Mais de 15% de valores ausentes ou 'não sabe',,19.7
+PLCR,excluída,Mais de 15% de valores ausentes ou 'não sabe',,78.1
+SmokingAge,excluída,Mais de 15% de valores ausentes ou 'não sabe',,54.8
+SmokingRange,excluída,Mais de 15% de valores ausentes ou 'não sabe',,64.6
+DrinkingAge,excluída,Mais de 15% de valores ausentes ou 'não sabe',,51.0
+Drink50g,excluída,Mais de 15% de valores ausentes ou 'não sabe',,93.2
+EscDrink,excluída,Mais de 15% de valores ausentes ou 'não sabe',,57.3
+EscDrinkM,excluída,Mais de 15% de valores ausentes ou 'não sabe',,97.8
+EscDrinkT,excluída,Mais de 15% de valores ausentes ou 'não sabe',,93.7
+EscDrinkR,excluída,Mais de 15% de valores ausentes ou 'não sabe',,94.0
+EscDrinkD,excluída,Mais de 15% de valores ausentes ou 'não sabe',,0.0
+EscDrinkO,excluída,Mais de 15% de valores ausentes ou 'não sabe',,99.8
+DrinkYears,excluída,Mais de 15% de valores ausentes ou 'não sabe',,64.5
+WeightLoss,excluída,Mais de 15% de valores ausentes ou 'não sabe',,8.7
+HypertenHis,excluída,Mais de 15% de valores ausentes ou 'não sabe',,96.6
+DyslipideHis,excluída,Mais de 15% de valores ausentes ou 'não sabe',,99.3
+Cancer,excluída,Mais de 15% de valores ausentes ou 'não sabe',,93.0
+Angina,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+Arrhythmia,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+PAD,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.1
+Hyper16,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.1
+Hyper13,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.1
+Blind,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.1
+CerebralHe,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+CerebralIn,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+TIA,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+MI,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+HF,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+CAP,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+Hypo14,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+RF,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+Amputation,excluída,Mais de 15% de valores ausentes ou 'não sabe',,4.2
+HCVAb,excluída,Quase constante (menos de 2% de casos) ou já resumida em DMfamilyHistory,,0.6
+cataract,excluída,Quase constante (menos de 2% de casos) ou já resumida em DMfamilyHistory,,0.0
+FatherDM,excluída,Quase constante (menos de 2% de casos) ou já resumida em DMfamilyHistory,,4.3
+MotherDM,excluída,Quase constante (menos de 2% de casos) ou já resumida em DMfamilyHistory,,4.4
+BSDM,excluída,Quase constante (menos de 2% de casos) ou já resumida em DMfamilyHistory,,4.4
+ChildDM,excluída,Quase constante (menos de 2% de casos) ou já resumida em DMfamilyHistory,,5.9
