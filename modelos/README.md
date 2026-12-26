@@ -1,47 +1,75 @@
 # Treino e avaliação dos modelos
 
-Resultados preliminares com o critério da OMS. Falta a orientadora confirmar o critério e a lista de variáveis.
+Classificação em normal, pré-diabetes e diabetes com 80% dos dados para treino e 20% para teste.
+
+**Critério:** pré-diabetes com glicose em jejum de 100 a 125 mg/dL ou HbA1c de 5,7% a 6,4%; diabetes a partir de 126 mg/dL ou 6,5%, ou com diagnóstico anterior.
 
 | Arquivo | O que faz |
 | --- | --- |
-| `treinar.py` | Validação cruzada aninhada dos cinco modelos (5 partes x 3 repetições) |
-| `avaliar.py` | Métricas, testes estatísticos e gráficos |
-| `explicar.py` | SHAP e LIME do melhor modelo |
-| `resultados/partes/` | Hiperparâmetros de cada divisão; as previsões por pessoa são geradas pelo treino e não estão no repositório |
+| `treinar.py` | Treina os cinco modelos em 80% dos dados e prevê os 20% de teste |
+| `avaliar.py` | Precision, recall, F1, matriz de confusão, ranking e gráficos |
+| `explicar.py` | SHAP (ranking das variáveis) e LIME |
+| `resultados_ada/` | **Resultados principais**, sem glicose e HbA1c nas entradas |
+| `resultados_ada_vazamento/` | Cenário de comparação, com glicose e HbA1c nas entradas |
+| `resultados/` | Rodada anterior, com o critério da OMS e validação cruzada repetida (código no commit `ae4549b`) |
+
+As previsões por pessoa são geradas pelo treino e não estão no repositório.
+
+## Resultados no teste (1.185 pessoas)
+
+O Random Forest foi escolhido pela validação cruzada no treino e também teve o maior F1 macro no teste. Todos usam pesos por classe.
+
+| Posição | Modelo | F1 macro | IC 95% |
+| --- | --- | --- | --- |
+| 1 | Random Forest | 0,526 | 0,486 a 0,565 |
+| 2 | XGBoost | 0,493 | 0,455 a 0,531 |
+| 3 | SVM | 0,466 | 0,429 a 0,502 |
+| 4 | Regressão Logística | 0,417 | 0,391 a 0,442 |
+| 5 | Árvore de Decisão | 0,332 | 0,309 a 0,354 |
+
+Random Forest por classe:
+
+| Classe | Precision | Recall | F1 | Pessoas no teste |
+| --- | --- | --- | --- | --- |
+| Normal | 0,599 | 0,567 | 0,583 | 497 |
+| Pré-diabetes | 0,618 | 0,659 | 0,638 | 616 |
+| Diabetes | 0,404 | 0,319 | 0,357 | 72 |
+
+![Matriz de confusão do Random Forest](resultados_ada/matriz_confusao.png)
+
+Na validação cruzada do treino, o F1 macro do Random Forest foi 0,477. O valor do teste depende de uma única divisão e de só 72 pessoas com diabetes. Os modelos não servem para uso clínico.
+
+## Por que glicose e HbA1c ficam fora das entradas
+
+Elas definem a classe. Quando entram no modelo, ele só reaprende a regra: a Árvore de Decisão chega a F1 macro de 1,000, e o Random Forest e o XGBoost, a 0,995. Isso é vazamento do rótulo, e não desempenho.
 
 ## Como rodar
 
-Primeiro baixe e prepare os dados, como explica o [README do dataset](../datasets/xangai-li-2026/README.md). Depois, nesta pasta:
+Baixe e prepare os dados, como explica o [README do dataset](../datasets/xangai-li-2026/README.md). Depois, nesta pasta:
 
 ```
 pip install -r requirements.txt
 python treinar.py
-python treinar.py --modelos regressao_logistica xgboost --estrategia nenhuma smotenc
+python treinar.py --modelos regressao_logistica random_forest xgboost --estrategia nenhuma smotenc
 python avaliar.py
-python explicar.py --modelo xgboost
+python explicar.py --modelo random_forest
 ```
 
-O treino completo levou cerca de uma hora em 4 núcleos. Se parar, rode de novo: o que terminou não é refeito. Para testar antes, use `python treinar.py --rapido --saida teste`.
+Cenário com vazamento:
 
-Para outro critério, gere os dados com `preparar_dados.py --criterio ada_completo` e use `--dados` e uma nova `--saida` nos comandos.
+```
+D=../datasets/xangai-li-2026/preparado/dados_ada_jejum_hba1c_com_glicemia.csv
+python treinar.py --dados $D --saida resultados_ada_vazamento
+python avaliar.py --saida resultados_ada_vazamento
+python explicar.py --modelo xgboost --dados $D --saida resultados_ada_vazamento
+```
+
+O primeiro treino levou cerca de 7 minutos em 4 núcleos. Se parar, rode de novo: o que terminou não é refeito.
 
 ## Como ler
 
-- **F1 macro:** média do F1 das três classes. Responder sempre "normal" dá 0,286.
-- **Brier:** soma do erro quadrático das três probabilidades, de 0 a 2. Menor é melhor. Usar só a proporção das classes dá 0,397.
-- **Intervalos de 95% e valores p:** corrigidos por Nadeau e Bengio, porque as divisões compartilham dados. Bonferroni em cada conjunto de comparações.
-- **SVM:** a classe vem do próprio SVM e as probabilidades vêm de uma calibração feita no treino. Por isso o Brier dele não se compara diretamente ao dos outros modelos com pesos.
-
-## Resultados preliminares
-
-Com pesos por classe, média das 15 divisões:
-
-| Modelo | F1 macro | Recall pré-diabetes | Recall diabetes |
-| --- | --- | --- | --- |
-| XGBoost | 0,481 | 34% | 34% |
-| Random Forest | 0,478 | 34% | 35% |
-| SVM | 0,444 | 29% | 44% |
-| Regressão Logística | 0,426 | 31% | 58% |
-| Árvore de Decisão | 0,371 | 40% | 50% |
-
-Os números completos estão em [resumo.csv](resultados/resumo.csv). Os modelos ainda deixam de identificar boa parte dos casos de pré-diabetes e diabetes, e não servem para uso clínico.
+- **Divisão:** estratificada por classe, com semente fixa. Os hiperparâmetros são escolhidos por validação cruzada de 5 partes só no treino.
+- **F1 macro:** média do F1 das três classes. Responder sempre a classe mais comum dá 0,228.
+- **Intervalos de 95%:** bootstrap das pessoas do teste. Não incluem a variação de treinar com outra divisão.
+- **Brier:** soma do erro quadrático das três probabilidades, de 0 a 2. Menor é melhor.
+- **SVM:** a classe vem do próprio SVM, e as probabilidades, de uma calibração feita no treino.

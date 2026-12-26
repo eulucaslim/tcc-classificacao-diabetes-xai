@@ -1,8 +1,13 @@
 """Prepara o dataset de Xangai (Li et al. 2026) para classificação em três classes.
 
 Uso:
-    python preparar_dados.py                          # critério da OMS (padrão)
-    python preparar_dados.py --criterio ada_glicose   # troca o critério
+    python preparar_dados.py                   # critério do TCC (padrão)
+    python preparar_dados.py --com-glicemia    # cenário com vazamento do rótulo
+    python preparar_dados.py --criterio oms    # troca o critério
+
+Critério do TCC (ada_jejum_hba1c): pré-diabetes com glicose em jejum de 100 a
+125 mg/dL ou HbA1c de 5,7% a 6,4%; diabetes a partir de 126 mg/dL ou 6,5%, ou com
+diagnóstico anterior de diabetes. A glicose de 2 horas não entra na definição.
 
 Saídas, na pasta do script:
     dados_<criterio>.csv   variáveis de entrada + coluna "classe"
@@ -21,6 +26,7 @@ PASTA = Path(__file__).resolve().parent
 ENTRADA = PASTA.parent / "Dataset for diabetes research.csv"
 
 # Limiares (pré-diabetes, diabetes). Glicose em mmol/L e HbA1c em %.
+# A ADA equipara 100 mg/dL a 5,6 mmol/L e 126 mg/dL a 7,0 mmol/L.
 # Uma pessoa recebe a classe mais grave entre os exames disponíveis.
 CRITERIOS = {
     "oms": {"FPG": (6.1, 7.0), "PG2h": (7.8, 11.1)},
@@ -161,8 +167,12 @@ def tabela_variaveis(df):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--criterio", choices=CRITERIOS, default="oms")
-    criterio = parser.parse_args().criterio
+    parser.add_argument("--criterio", choices=CRITERIOS, default="ada_jejum_hba1c")
+    parser.add_argument("--com-glicemia", action="store_true",
+                        help="põe FPG e HbA1c nas entradas; elas definem o rótulo, "
+                             "então o resultado não vale como desempenho do modelo")
+    args = parser.parse_args()
+    criterio = args.criterio
 
     df = carregar()
     classe = rotular(df, criterio)
@@ -172,11 +182,16 @@ def main():
     tabela_variaveis(df).to_csv(
         PASTA / "variaveis.csv", index=False, encoding="utf-8-sig"
     )
-    dados = limpar(df[list(MANTIDAS)]).assign(classe=classe)
-    saida = PASTA / f"dados_{criterio}.csv"
+    dados = limpar(df[list(MANTIDAS)])
+    sufixo = ""
+    if args.com_glicemia:
+        dados = dados.assign(FPG=df["FPG"], HbA1c=df["HbA1c"])
+        sufixo = "_com_glicemia"
+    dados = dados.assign(classe=classe)
+    saida = PASTA / f"dados_{criterio}{sufixo}.csv"
     dados.to_csv(saida, index=False)
 
-    print(f"{saida.name}: {len(dados)} linhas, {len(MANTIDAS)} variáveis")
+    print(f"{saida.name}: {len(dados)} linhas, {dados.shape[1] - 1} variáveis")
     print(classe.value_counts().sort_index().to_dict())
 
 

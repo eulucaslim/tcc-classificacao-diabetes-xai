@@ -1,0 +1,11 @@
+{
+  "modelo": "xgboost",
+  "estrategia": "pesos",
+  "estabilidade_ranking_shap_spearman": {
+    "Normal": 0.8469749605809733,
+    "Pré-diabetes": 0.6355381027669594,
+    "Diabetes": 0.751853211548707
+  },
+  "top5_em_comum_shap_lime_media": 1.87,
+  "pessoas_comparadas": 100
+}

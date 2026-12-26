@@ -1,0 +1,10 @@
+{
+ "modelo": "svm",
+ "estrategia": "pesos",
+ "parametros": {
+  "C": 2.334586407601624,
+  "gamma": 0.0226739865237804
+ },
+ "f1_macro_validacao": 0.43271250551457935,
+ "f1_macro_validacao_dp": 0.008688106234883822
+}

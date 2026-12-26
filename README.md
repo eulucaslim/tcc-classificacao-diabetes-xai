@@ -28,8 +28,10 @@ Investigar a classificação multiclasse de diabetes, pré-diabetes e não diabe
 - [x] Escolha do conjunto de dados (Li et al., 2026)
 - [x] Treinamento e avaliação preliminares de cinco modelos
 - [x] Interpretação preliminar das previsões
-- [ ] Confirmação do critério de diagnóstico (OMS ou ADA) e das variáveis com a orientação
+- [x] Critério de pré-diabetes: jejum de 100 a 125 mg/dL ou HbA1c de 5,7% a 6,4%
+- [x] Novo treino com divisão de 80% para treino e 20% para teste
+- [ ] Confirmação do critério e das variáveis com a orientação
 - [ ] Resultados finais
 - [ ] Texto final em LaTeX
 
-**Os resultados são preliminares:** podem mudar quando o critério de diagnóstico e a lista de variáveis forem confirmados. O dataset não está incluído aqui; deve ser baixado da fonte.
+**Os resultados são preliminares:** podem mudar se a orientação pedir ajustes no critério ou nas variáveis. O dataset não está incluído aqui; deve ser baixado da fonte.

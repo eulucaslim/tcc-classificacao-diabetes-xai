@@ -1,0 +1,8 @@
+a,b,diferenca_f1_macro,ic_inf,ic_sup
+random_forest / pesos,regressao_logistica / pesos,0.1090,0.0704,0.1441
+xgboost / pesos,regressao_logistica / pesos,0.0762,0.0416,0.1130
+svm / pesos,regressao_logistica / pesos,0.0493,0.0123,0.0855
+arvore_decisao / pesos,regressao_logistica / pesos,-0.0849,-0.1143,-0.0536
+random_forest / pesos,xgboost / pesos,0.0328,-0.0024,0.0684
+random_forest / pesos,svm / pesos,0.0597,0.0145,0.1053
+random_forest / pesos,arvore_decisao / pesos,0.1939,0.1538,0.2338

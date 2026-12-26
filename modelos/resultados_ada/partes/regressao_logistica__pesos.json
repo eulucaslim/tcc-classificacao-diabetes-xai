@@ -1,0 +1,9 @@
+{
+ "modelo": "regressao_logistica",
+ "estrategia": "pesos",
+ "parametros": {
+  "C": 0.0745934328572655
+ },
+ "f1_macro_validacao": 0.4068793314616751,
+ "f1_macro_validacao_dp": 0.005549224685133661
+}

@@ -1,0 +1,11 @@
+{
+  "modelo": "random_forest",
+  "estrategia": "pesos",
+  "estabilidade_ranking_shap_spearman": {
+    "Normal": 0.9401048411964231,
+    "Pré-diabetes": 0.8636941103916126,
+    "Diabetes": 0.893604687018193
+  },
+  "top5_em_comum_shap_lime_media": 2.75,
+  "pessoas_comparadas": 100
+}

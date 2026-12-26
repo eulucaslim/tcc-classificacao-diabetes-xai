@@ -1,0 +1,12 @@
+{
+ "modelo": "random_forest",
+ "estrategia": "pesos",
+ "parametros": {
+  "max_depth": 14,
+  "max_features": 0.4,
+  "min_samples_leaf": 4,
+  "n_estimators": 351
+ },
+ "f1_macro_validacao": 0.9967624226882237,
+ "f1_macro_validacao_dp": 0.0020320767637012154
+}

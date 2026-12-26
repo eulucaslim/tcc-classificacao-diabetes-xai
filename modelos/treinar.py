@@ -1,18 +1,17 @@
-"""Treina e avalia os modelos do TCC com validação cruzada aninhada.
+"""Treina os modelos do TCC com 80% dos dados e testa nos 20% restantes.
 
 Uso:
     python treinar.py                      # os cinco modelos, com pesos por classe
     python treinar.py --estrategia nenhuma smotenc --modelos regressao_logistica xgboost
-    python treinar.py --rapido             # teste pequeno, só para ver se roda
+    python treinar.py --rapido --saida teste    # só para ver se roda
 
-Para trocar o critério diagnóstico, gere os dados com preparar_dados.py e passe
---dados e --saida.
+Para outros dados (outro critério ou o cenário com glicemia), passe --dados e --saida.
 
-Validação: 5 partes externas x 3 repetições. Em cada uma, os hiperparâmetros são
-escolhidos por outra validação de 5 partes, usando só o treino. Imputação,
-padronização e SMOTENC ficam dentro do pipeline, então nunca veem o teste.
+Divisão: 80% treino e 20% teste, estratificada por classe e com semente fixa. Os
+hiperparâmetros são escolhidos por validação cruzada de 5 partes só no treino.
+Imputação, padronização e SMOTENC ficam dentro do pipeline, então nunca veem o teste.
 
-Cada divisão terminada é gravada em <saida>/partes. Se a execução parar, rode de
+Cada treino terminado é gravado em <saida>/partes. Se a execução parar, rode de
 novo: o que já terminou não é refeito.
 """
 import argparse
@@ -36,7 +35,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
@@ -44,8 +43,9 @@ from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
 PASTA = Path(__file__).resolve().parent
-DADOS = PASTA.parent / "datasets/xangai-li-2026/preparado/dados_oms.csv"
+DADOS = PASTA.parent / "datasets/xangai-li-2026/preparado/dados_ada_jejum_hba1c.csv"
 CATEGORICAS = ["Gender", "HbsAg", "DMfamilyHistory", "Smoking", "Drinking", "Tea"]
+SAIDA = PASTA / "resultados_ada"
 SEMENTE = 42
 
 
@@ -126,32 +126,33 @@ def carregar(caminho):
     return dados.drop(columns="classe"), dados["classe"]
 
 
-def divisoes(X, y, repeticoes=3):
-    """As mesmas divisões para todos os modelos, para a comparação ser pareada."""
-    for r in range(repeticoes):
-        cv = StratifiedKFold(5, shuffle=True, random_state=SEMENTE + r)
-        for f, (treino, teste) in enumerate(cv.split(X, y)):
-            yield r, f, treino, teste
+def dividir(X, y):
+    """Posições de treino (80%) e teste (20%), iguais para todos os modelos."""
+    return train_test_split(np.arange(len(y)), test_size=0.2, stratify=y, random_state=SEMENTE)
 
 
-def avaliar_divisao(X, y, r, f, treino, teste, nome, estrategia, pasta, n_iter):
-    arquivo = pasta / f"{nome}__{estrategia}__r{r}f{f}.csv"
+def treinar_e_testar(X, y, nome, estrategia, pasta, n_iter):
+    arquivo = pasta / f"{nome}__{estrategia}.csv"
     if arquivo.exists():
         return
     inicio = time.time()
+    treino, teste = dividir(X, y)
     Xt, yt = X.iloc[treino], y.iloc[treino]
-    busca = ajustar(nome, estrategia, Xt, yt, SEMENTE + 10 * r + f, n_iter)
+    busca = ajustar(nome, estrategia, Xt, yt, SEMENTE, n_iter)
     proba = probabilidades(nome, busca, Xt, yt, X.iloc[teste])
     saida = pd.DataFrame({
-        "modelo": nome, "estrategia": estrategia, "repeticao": r, "parte": f,
+        "modelo": nome, "estrategia": estrategia,
         "pessoa": teste, "real": y.iloc[teste].to_numpy(),
         "previsto": busca.predict(X.iloc[teste]),
         "p_normal": proba[:, 0], "p_pre": proba[:, 1], "p_diabetes": proba[:, 2]})
     parametros = {k.removeprefix("modelo__"): v for k, v in busca.best_params_.items()}
-    arquivo.with_suffix(".json").write_text(json.dumps(
-        {"parametros": parametros, "f1_macro_interno": busca.best_score_}, default=float))
+    arquivo.with_suffix(".json").write_text(json.dumps({
+        "modelo": nome, "estrategia": estrategia, "parametros": parametros,
+        "f1_macro_validacao": busca.best_score_,
+        "f1_macro_validacao_dp": busca.cv_results_["std_test_score"][busca.best_index_],
+    }, default=float, indent=1))
     saida.to_csv(arquivo, index=False, float_format="%.6f")
-    print(f"r{r} f{f} {estrategia:8} {nome:20} {time.time() - inicio:6.0f} s", flush=True)
+    print(f"{estrategia:8} {nome:20} {time.time() - inicio:6.0f} s", flush=True)
 
 
 def main():
@@ -160,21 +161,18 @@ def main():
     p.add_argument("--modelos", nargs="+", default=MODELOS, choices=MODELOS)
     p.add_argument("--estrategia", nargs="+", default=["pesos"], choices=ESTRATEGIAS)
     p.add_argument("--dados", type=Path, default=DADOS)
-    p.add_argument("--saida", type=Path, default=PASTA / "resultados")
+    p.add_argument("--saida", type=Path, default=SAIDA)
     p.add_argument("--nucleos", type=int, default=-1)
     p.add_argument("--rapido", action="store_true")
     a = p.parse_args()
 
     X, y = carregar(a.dados)
     (a.saida / "partes").mkdir(parents=True, exist_ok=True)
-    tarefas = [(r, f, treino, teste, nome, estrategia)
-               for r, f, treino, teste in divisoes(X, y)
-               for estrategia in a.estrategia for nome in a.modelos
-               if not a.rapido or (r, f) == (0, 0)]
-    # Uma tarefa por núcleo; dentro de cada tarefa, tudo roda em um núcleo só.
+    # Um treino por núcleo; dentro de cada treino, tudo roda em um núcleo só.
     Parallel(n_jobs=a.nucleos, batch_size=1, pre_dispatch="n_jobs")(
-        delayed(avaliar_divisao)(X, y, *t, a.saida / "partes", 2 if a.rapido else 20)
-        for t in tarefas)
+        delayed(treinar_e_testar)(X, y, nome, estrategia, a.saida / "partes",
+                                  2 if a.rapido else 20)
+        for estrategia in a.estrategia for nome in a.modelos)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+{
+ "modelo": "random_forest",
+ "estrategia": "nenhuma",
+ "parametros": {
+  "max_depth": 14,
+  "max_features": 0.4,
+  "min_samples_leaf": 4,
+  "n_estimators": 351
+ },
+ "f1_macro_validacao": 0.4079783806016811,
+ "f1_macro_validacao_dp": 0.006737621946384067
+}

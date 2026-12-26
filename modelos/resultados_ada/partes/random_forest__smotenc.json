@@ -1,0 +1,12 @@
+{
+ "modelo": "random_forest",
+ "estrategia": "smotenc",
+ "parametros": {
+  "max_depth": 19,
+  "max_features": 0.4,
+  "min_samples_leaf": 8,
+  "n_estimators": 414
+ },
+ "f1_macro_validacao": 0.4702997784802815,
+ "f1_macro_validacao_dp": 0.025230187670841946
+}

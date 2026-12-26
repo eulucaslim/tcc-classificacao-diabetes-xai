@@ -2,8 +2,9 @@
 
 Uso: python explicar.py --modelo xgboost [--estrategia pesos]
 
-Reajusta o modelo nas 5 partes da primeira repetição, com os hiperparâmetros já
-escolhidos por treinar.py, e explica só pessoas que ficaram fora do treino.
+Treina de novo com os 80% de treino, usando os hiperparâmetros já escolhidos por
+treinar.py, e explica só as pessoas do teste (20%). Para medir a estabilidade do
+ranking, repete o SHAP com o modelo treinado em 5 subconjuntos do treino.
 """
 import argparse
 import json
@@ -17,9 +18,10 @@ import pandas as pd
 import shap
 from lime.lime_tabular import LimeTabularExplainer
 from scipy.stats import spearmanr
+from sklearn.model_selection import StratifiedKFold
 
 from avaliar import CINZA, CLASSES, CORES, NOMES, TINTA, limpar
-from treinar import CATEGORICAS, DADOS, PASTA, SEMENTE, carregar, criar_pipeline, divisoes
+from treinar import CATEGORICAS, DADOS, SAIDA, SEMENTE, carregar, criar_pipeline, dividir
 
 ROTULOS = {
     "Gender": "Sexo", "Age": "Idade", "Height": "Altura", "BMI": "IMC", "waist1": "Cintura",
@@ -35,7 +37,8 @@ ROTULOS = {
     "RBC": "Hemácias", "HGB": "Hemoglobina", "MCV": "Volume corpuscular médio",
     "RDWCV": "RDW", "PLT": "Plaquetas", "MPV": "Volume plaquetário médio", "PDW": "PDW",
     "DMfamilyHistory": "Histórico familiar", "Smoking": "Tabagismo", "Drinking": "Álcool",
-    "Tea": "Chá"}
+    "Tea": "Chá",
+    "FPG": "Glicose em jejum", "HbA1c": "HbA1c"}
 
 
 def valores_shap(modelo, Z_treino, Z):
@@ -71,70 +74,76 @@ def main():
     p.add_argument("--modelo", required=True)
     p.add_argument("--estrategia", default="pesos")
     p.add_argument("--dados", type=Path, default=DADOS)
-    p.add_argument("--saida", type=Path, default=PASTA / "resultados")
+    p.add_argument("--saida", type=Path, default=SAIDA)
     a = p.parse_args()
 
     X, y = carregar(a.dados)
-    por_parte, casos, concordancia = [], [], []
-    for r, f, treino, teste in divisoes(X, y, repeticoes=1):
-        arquivo = a.saida / "partes" / f"{a.modelo}__{a.estrategia}__r{r}f{f}.json"
-        parametros = json.loads(arquivo.read_text())["parametros"]
+    treino, teste = dividir(X, y)
+    arquivo = a.saida / "partes" / f"{a.modelo}__{a.estrategia}.json"
+    inteiros = ("n_estimators", "max_depth", "min_samples_leaf", "min_child_weight")
+    parametros = {f"modelo__{k}": int(v) if k in inteiros else v
+                  for k, v in json.loads(arquivo.read_text())["parametros"].items()}
+
+    def treinar(linhas):
         pipe, _ = criar_pipeline(a.modelo, a.estrategia, list(X.columns))
-        parametros = {k: int(v) if isinstance(v, float) and v.is_integer() and
-                      k in ("n_estimators", "max_depth", "min_samples_leaf", "min_child_weight")
-                      else v for k, v in parametros.items()}
-        pipe.set_params(**{f"modelo__{k}": v for k, v in parametros.items()})
-        pipe.fit(X.iloc[treino], y.iloc[treino])
+        pipe.set_params(**parametros).fit(X.iloc[linhas], y.iloc[linhas])
         preparo, modelo = pipe.named_steps["preparo"], pipe.named_steps["modelo"]
-        nomes = list(preparo.get_feature_names_out())
-        Zt = preparo.transform(X.iloc[treino]).astype(float)
+        Zt = preparo.transform(X.iloc[linhas]).astype(float)
         Z = preparo.transform(X.iloc[teste]).astype(float)
-        v = valores_shap(modelo, Zt, Z)
-        por_parte.append(pd.DataFrame(np.abs(v).mean(axis=0), nomes, CLASSES))
+        return modelo, list(preparo.get_feature_names_out()), Zt, Z, valores_shap(modelo, Zt, Z)
 
-        proba = modelo.predict_proba(Z)
-        previsto, real = proba.argmax(axis=1), y.iloc[teste].to_numpy()
-        lime = LimeTabularExplainer(
-            Zt, feature_names=nomes, class_names=CLASSES, random_state=SEMENTE,
-            categorical_features=[nomes.index(c) for c in CATEGORICAS if c in nomes])
+    modelo, nomes, Zt, Z, v = treinar(treino)
+    media = pd.DataFrame(np.abs(v).mean(axis=0), nomes, CLASSES)
+    cv = StratifiedKFold(5, shuffle=True, random_state=SEMENTE)
+    por_parte = [np.abs(treinar(treino[i])[4]).mean(axis=0)
+                 for i, _ in cv.split(treino, y.iloc[treino])]
 
-        def top_lime(i, k):
-            e = lime.explain_instance(Z[i], modelo.predict_proba, labels=[k], num_features=5,
-                                      num_samples=2000)
-            return [(nomes[j], peso) for j, peso in e.as_map()[k]]
+    proba = modelo.predict_proba(Z)
+    previsto, real = proba.argmax(axis=1), y.iloc[teste].to_numpy()
+    lime = LimeTabularExplainer(
+        Zt, feature_names=nomes, class_names=CLASSES, random_state=SEMENTE,
+        categorical_features=[nomes.index(c) for c in CATEGORICAS if c in nomes])
 
-        # Concordância: quantas das 5 variáveis principais coincidem, em 20 pessoas por parte.
-        rng = np.random.default_rng(SEMENTE + f)
-        for i in rng.choice(len(teste), 20, replace=False):
-            k = previsto[i]
-            s = {nomes[j] for j in np.argsort(-np.abs(v[i, :, k]))[:5]}
-            concordancia.append(len(s & {n for n, _ in top_lime(i, k)}))
+    def top_lime(i, k):
+        e = lime.explain_instance(Z[i], modelo.predict_proba, labels=[k], num_features=5,
+                                  num_samples=2000)
+        return [(nomes[j], peso) for j, peso in e.as_map()[k]]
 
-        if f == 0:
-            # Um acerto por classe e dois erros de pré-diabetes: a pessoa mais "confiante" de cada.
-            for rotulo, re, pr in [("Acerto: normal", 0, 0), ("Acerto: pré-diabetes", 1, 1),
-                                   ("Acerto: diabetes", 2, 2),
-                                   ("Erro: pré-diabetes previsto como normal", 1, 0),
-                                   ("Erro: pré-diabetes previsto como diabetes", 1, 2)]:
-                mask = (real == re) & (previsto == pr)
-                if not mask.any():
-                    continue
-                i = np.flatnonzero(mask)[proba[mask, pr].argmax()]
-                ordem = np.argsort(-np.abs(v[i, :, pr]))[:5]
-                for tecnica, lista in [("SHAP", [(nomes[j], v[i, j, pr]) for j in ordem]),
-                                       ("LIME", top_lime(i, pr))]:
-                    for pos, (nome, peso) in enumerate(lista, 1):
-                        casos.append({"caso": rotulo, "linha": teste[i],
-                                      "prob_classe_prevista": proba[i, pr], "tecnica": tecnica,
-                                      "posicao": pos, "variavel": nome,
-                                      "valor": X.iloc[teste[i]][nome], "peso": peso})
+    # Concordância: quantas das 5 variáveis principais coincidem, em 100 pessoas.
+    concordancia = []
+    for i in np.random.default_rng(SEMENTE).choice(len(teste), 100, replace=False):
+        k = previsto[i]
+        s = {nomes[j] for j in np.argsort(-np.abs(v[i, :, k]))[:5]}
+        concordancia.append(len(s & {n for n, _ in top_lime(i, k)}))
 
-    media = sum(por_parte) / len(por_parte)
-    media.sort_values("Pré-diabetes", ascending=False).to_csv(
-        a.saida / "shap_global.csv", index_label="variavel", float_format="%.4f")
+    # Um acerto por classe e dois erros de pré-diabetes: a pessoa mais "confiante" de cada.
+    casos = []
+    for rotulo, re, pr in [("Acerto: normal", 0, 0), ("Acerto: pré-diabetes", 1, 1),
+                           ("Acerto: diabetes", 2, 2),
+                           ("Erro: pré-diabetes previsto como normal", 1, 0),
+                           ("Erro: pré-diabetes previsto como diabetes", 1, 2)]:
+        mask = (real == re) & (previsto == pr)
+        if not mask.any():
+            continue
+        i = np.flatnonzero(mask)[proba[mask, pr].argmax()]
+        ordem = np.argsort(-np.abs(v[i, :, pr]))[:5]
+        for tecnica, lista in [("SHAP", [(nomes[j], v[i, j, pr]) for j in ordem]),
+                               ("LIME", top_lime(i, pr))]:
+            for pos, (nome, peso) in enumerate(lista, 1):
+                casos.append({"caso": rotulo, "linha": teste[i],
+                              "prob_classe_prevista": proba[i, pr], "tecnica": tecnica,
+                              "posicao": pos, "variavel": nome,
+                              "valor": X.iloc[teste[i]][nome], "peso": peso})
+
+    # Ranking: a importância total é a média das três classes.
+    ranking = media.assign(Media=media.mean(axis=1)).sort_values("Media", ascending=False)
+    ranking.insert(0, "posicao", range(1, len(ranking) + 1))
+    ranking.insert(1, "descricao", [ROTULOS.get(c, c) for c in ranking.index])
+    ranking.to_csv(a.saida / "shap_global.csv", index_label="variavel", float_format="%.4f")
     pd.DataFrame(casos).to_csv(a.saida / "casos_shap_lime.csv", index=False, float_format="%.4f")
-    estab = {c: np.mean([spearmanr(por_parte[i][c], por_parte[j][c])[0]
-                         for i in range(5) for j in range(i)]) for c in CLASSES}
+    estab = {c: np.mean([spearmanr(por_parte[i][:, k], por_parte[j][:, k])[0]
+                         for i in range(5) for j in range(i)])
+             for k, c in enumerate(CLASSES)}
     (a.saida / "xai_qualidade.json").write_text(json.dumps({
         "modelo": a.modelo, "estrategia": a.estrategia,
         "estabilidade_ranking_shap_spearman": estab,
@@ -143,8 +152,7 @@ def main():
     grafico_global(media, f"{NOMES[a.modelo]}: variáveis mais usadas para cada classe",
                    a.saida / "shap_global.png")
     print((a.saida / "xai_qualidade.json").read_text())
-    print(media.sort_values("Pré-diabetes", ascending=False).head(12).round(3))
-    print(pd.DataFrame(casos).round(3).to_string(index=False))
+    print(ranking.head(12).round(3).to_string())
 
 
 if __name__ == "__main__":

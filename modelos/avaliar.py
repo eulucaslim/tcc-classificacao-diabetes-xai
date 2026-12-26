@@ -1,8 +1,12 @@
 """Calcula métricas, testes estatísticos e gráficos a partir de resultados/partes.
 
 Uso: python avaliar.py [--saida pasta]
+
+O melhor modelo é escolhido pelo F1 macro da validação cruzada no treino; o teste (20%)
+serve só para medir. Os intervalos de 95% vêm de bootstrap das pessoas do teste.
 """
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib
@@ -11,7 +15,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
-from scipy import stats
 from sklearn.metrics import (accuracy_score, average_precision_score,
                              balanced_accuracy_score, confusion_matrix,
                              precision_recall_fscore_support, roc_auc_score)
@@ -44,34 +47,42 @@ def metricas(d):
     return m
 
 
-def t_corrigido(dif, prop=1 / 4):
-    """Nadeau e Bengio: prop = tamanho do teste / tamanho do treino."""
-    ep = np.sqrt(dif.var(ddof=1) * (1 / len(dif) + prop))
-    return ep, 2 * stats.t.sf(abs(dif.mean() / ep), len(dif) - 1)
+def f1_macro(real, previsto):
+    """F1 macro rápido, a partir da matriz de confusão."""
+    m = np.bincount(3 * real + previsto, minlength=9).reshape(3, 3)
+    return (2 * np.diag(m) / np.maximum(m.sum(0) + m.sum(1), 1)).mean()
 
 
-def resumir(partes):
+def bootstrap(previsoes, n=2000):
+    """F1 macro de cada modelo em n reamostras das mesmas pessoas, mantendo as classes."""
+    larga = previsoes.pivot(index="pessoa", columns=["modelo", "estrategia"], values="previsto")
+    real = previsoes.drop_duplicates("pessoa").set_index("pessoa")["real"].loc[larga.index]
+    real, rng = real.to_numpy(), np.random.default_rng(42)
+    grupos = [np.flatnonzero(real == c) for c in range(3)]
+    amostras = [np.concatenate([rng.choice(g, len(g)) for g in grupos]) for _ in range(n)]
+    return pd.DataFrame({c: [f1_macro(real[i], larga[c].to_numpy()[i]) for i in amostras]
+                         for c in larga.columns})
+
+
+def resumir(previsoes, validacao, boot):
     linhas = []
-    for (e, m), g in partes.groupby(["estrategia", "modelo"]):
-        linha = {"modelo": m, "estrategia": e, "divisoes": len(g)}
-        for c in g.columns[4:]:
-            v = g[c].to_numpy()
-            margem = stats.t.ppf(0.975, len(v) - 1) * t_corrigido(v)[0]
-            linha |= {c: v.mean(), f"{c}_dp": v.std(ddof=1),
-                      f"{c}_ic_inf": v.mean() - margem, f"{c}_ic_sup": v.mean() + margem}
-        linhas.append(linha)
+    for (m, e), g in previsoes.groupby(["modelo", "estrategia"]):
+        inf, sup = boot[(m, e)].quantile([0.025, 0.975])
+        met = metricas(g)
+        linhas.append({"modelo": m, "estrategia": e, **validacao[(m, e)],
+                       "f1_macro": met.pop("f1_macro"), "f1_macro_ic_inf": inf,
+                       "f1_macro_ic_sup": sup, **met})
     return pd.DataFrame(linhas).sort_values("f1_macro", ascending=False)
 
 
-def comparar(partes, pares):
-    """pares: lista de ((modelo, estrategia), (modelo, estrategia)). Bonferroni no conjunto."""
-    t = partes.set_index(["modelo", "estrategia", "repeticao", "parte"])["f1_macro"]
+def comparar(resumo, boot, pares):
+    """Diferença de F1 macro no teste, com intervalo de 95% por bootstrap pareado."""
+    f1 = resumo.set_index(["modelo", "estrategia"])["f1_macro"]
     linhas = []
     for a, b in pares:
-        dif = (t[a] - t[b]).to_numpy()
-        p = t_corrigido(dif)[1]
-        linhas.append({"a": " / ".join(a), "b": " / ".join(b), "diferenca_f1_macro": dif.mean(),
-                       "p": p, "p_bonferroni": min(1, p * len(pares))})
+        inf, sup = (boot[a] - boot[b]).quantile([0.025, 0.975])
+        linhas.append({"a": " / ".join(a), "b": " / ".join(b),
+                       "diferenca_f1_macro": f1[a] - f1[b], "ic_inf": inf, "ic_sup": sup})
     return pd.DataFrame(linhas)
 
 
@@ -81,7 +92,7 @@ def limpar(ax):
     ax.tick_params(length=0, colors=CINZA)
 
 
-def grafico_f1(resumo, arquivo):
+def grafico_f1(resumo, referencia, arquivo):
     d = resumo[resumo.estrategia == "pesos"].sort_values("f1_macro")
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     y = np.arange(len(d))
@@ -90,12 +101,13 @@ def grafico_f1(resumo, arquivo):
     for i, v in zip(y, d.f1_macro):
         ax.annotate(f"{v:.3f}".replace(".", ","), (v, i), xytext=(0, 9),
                     textcoords="offset points", ha="center", color=TINTA, fontsize=9)
-    ax.axvline(0.286, color=CINZA, lw=1, ls="--")
-    ax.text(0.289, len(d) - 0.55, 'Sempre "normal"', color=CINZA, fontsize=8, va="center")
+    ax.axvline(referencia, color=CINZA, lw=1, ls="--")
+    ax.annotate("Sempre a classe\nmais comum", (referencia, len(d) - 0.55), xytext=(4, 0),
+                textcoords="offset points", color=CINZA, fontsize=8, va="center")
     ax.set_yticks(y, [NOMES[m] for m in d.modelo])
     ax.set_ylim(-0.5, len(d) - 0.3)
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.2f}".replace(".", ","))
-    ax.set_xlabel("F1 macro (média das 15 divisões e intervalo de 95%)", color=CINZA)
+    ax.set_xlabel("F1 macro no teste (20%) e intervalo de 95%", color=CINZA)
     limpar(ax)
     ax.tick_params(axis="y", labelcolor=TINTA)
     fig.savefig(arquivo, dpi=200, bbox_inches="tight")
@@ -109,7 +121,8 @@ def grafico_recall(resumo, arquivo):
         x = np.arange(len(d)) + (i - 1) * 0.27
         b = ax.bar(x, d[f"recall_{c}"], 0.25, color=CORES[i], label=nome)
         ax.bar_label(b, [f"{v:.0%}" for v in d[f"recall_{c}"]], fontsize=8, color=TINTA, padding=2)
-    ax.set_xticks(range(len(d)), [NOMES[m].replace("Regressão ", "Regressão\n").replace("Árvore de ", "Árvore de\n")
+    ax.set_xticks(range(len(d)), [NOMES[m].replace("Regressão ", "Regressão\n")
+                                 .replace("Árvore de ", "Árvore de\n")
                                  for m in d.modelo])
     ax.set_yticks([])
     ax.set_ylabel("Recall (casos reais encontrados)", color=CINZA)
@@ -121,58 +134,89 @@ def grafico_recall(resumo, arquivo):
 
 
 def grafico_confusao(previsoes, modelo, arquivo):
-    """Percentual por linha, somando as 3 repetições."""
+    """Pessoas do teste e, entre parênteses, a porcentagem da classe real."""
     d = previsoes[(previsoes.modelo == modelo) & (previsoes.estrategia == "pesos")]
-    m = confusion_matrix(d.real, d.previsto, normalize="true")
+    n = confusion_matrix(d.real, d.previsto, labels=[0, 1, 2])
+    m = n / n.sum(axis=1, keepdims=True)
     fig, ax = plt.subplots(figsize=(4.8, 4))
     ax.imshow(m, cmap=LinearSegmentedColormap.from_list("azul", ["#ffffff", "#84b9f3", "#0f4a96"]),
               vmin=0, vmax=1)
     for i in range(3):
         for j in range(3):
-            ax.text(j, i, f"{m[i, j]:.0%}", ha="center", va="center", fontsize=13,
+            ax.text(j, i, f"{n[i, j]}\n({m[i, j]:.0%})", ha="center", va="center", fontsize=12,
                     color="white" if m[i, j] > 0.6 else TINTA)
     ax.set_xticks(range(3), CLASSES)
     ax.set_yticks(range(3), CLASSES)
     ax.set_xlabel("Classe prevista", color=CINZA)
     ax.set_ylabel("Classe real", color=CINZA)
-    ax.set_title(f"{NOMES[modelo]}, com pesos por classe", color=TINTA, fontsize=11)
+    ax.set_title(f"{NOMES[modelo]}: {len(d)} pessoas do teste", color=TINTA, fontsize=11)
     ax.tick_params(length=0)
     ax.spines[:].set_visible(False)
     fig.savefig(arquivo, dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
+def matrizes_csv(previsoes, arquivo):
+    """Contagens no teste, para todos os modelos."""
+    linhas = []
+    for (modelo, estrategia), g in previsoes.groupby(["modelo", "estrategia"]):
+        m = confusion_matrix(g.real, g.previsto, labels=[0, 1, 2])
+        for i, c in enumerate(CHAVES):
+            linhas.append({"modelo": modelo, "estrategia": estrategia, "classe_real": c,
+                           **{f"previsto_{k}": m[i, j] for j, k in enumerate(CHAVES)}})
+    pd.DataFrame(linhas).to_csv(arquivo, index=False)
+
+
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--saida", type=Path, default=PASTA / "resultados")
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--saida", type=Path, default=PASTA / "resultados_ada")
     saida = p.parse_args().saida
-    previsoes = pd.concat([pd.read_csv(f) for f in sorted((saida / "partes").glob("*.csv"))])
-    chaves = ["modelo", "estrategia", "repeticao", "parte"]
-    partes = pd.DataFrame([dict(zip(chaves, k)) | metricas(g)
-                           for k, g in previsoes.groupby(chaves)])
-    resumo = resumir(partes)
-    partes.to_csv(saida / "metricas_por_divisao.csv", index=False, float_format="%.4f")
+    partes = sorted((saida / "partes").glob("*.csv"))
+    previsoes = pd.concat([pd.read_csv(f) for f in partes], ignore_index=True)
+    validacao = {}
+    for f in partes:
+        j = json.loads(f.with_suffix(".json").read_text())
+        validacao[(j["modelo"], j["estrategia"])] = {
+            k: j[k] for k in ("f1_macro_validacao", "f1_macro_validacao_dp")}
+    boot = bootstrap(previsoes)
+    resumo = resumir(previsoes, validacao, boot)
     resumo.to_csv(saida / "resumo.csv", index=False, float_format="%.4f")
 
     com_pesos = resumo[resumo.estrategia == "pesos"]
-    outros = [m for m in com_pesos.modelo if m != REFERENCIA]
-    modelos = comparar(partes, [((m, "pesos"), (REFERENCIA, "pesos")) for m in outros])
-    modelos.to_csv(saida / "comparacao_modelos.csv", index=False, float_format="%.4f")
-    completos = [m for m, g in partes.groupby("modelo") if g.estrategia.nunique() == 3]
-    pares = [((m, e), (m, "nenhuma")) for m in completos for e in ("pesos", "smotenc")]
-    pares += [((m, "pesos"), (m, "smotenc")) for m in completos]
+    melhor = com_pesos.loc[com_pesos.f1_macro_validacao.idxmax(), "modelo"]
+    pares = [((m, "pesos"), (REFERENCIA, "pesos")) for m in com_pesos.modelo if m != REFERENCIA]
+    pares += [((melhor, "pesos"), (m, "pesos")) for m in com_pesos.modelo
+              if m not in (melhor, REFERENCIA)]
+    comparacao = comparar(resumo, boot, pares)
+    comparacao.to_csv(saida / "comparacao_modelos.csv", index=False, float_format="%.4f")
+    completos = [m for m, g in resumo.groupby("modelo") if len(g) == 3]
+    pares = [((m, a), (m, b)) for m in completos
+             for a, b in [("pesos", "nenhuma"), ("smotenc", "nenhuma"), ("pesos", "smotenc")]]
     if pares:
-        comparar(partes, pares).to_csv(saida / "comparacao_desbalanceamento.csv",
-                                       index=False, float_format="%.4f")
+        desb = comparar(resumo, boot, pares)
+        desb.to_csv(saida / "comparacao_desbalanceamento.csv", index=False, float_format="%.4f")
+        print(desb.round(3).to_string(index=False))
 
-    grafico_f1(resumo, saida / "f1_macro.png")
+    # Ranking dos modelos, com precision, recall e F1 por classe.
+    colunas = ["f1_macro", "f1_macro_ic_inf", "f1_macro_ic_sup", "f1_macro_validacao"]
+    colunas += [f"{m}_{c}" for c in CHAVES for m in ("precisao", "recall", "f1")]
+    ranking = com_pesos[["modelo"] + colunas].copy()
+    ranking.insert(0, "posicao", range(1, len(ranking) + 1))
+    ranking.to_csv(saida / "ranking_modelos.csv", index=False, float_format="%.4f")
+
+    # F1 macro de quem responde sempre a classe mais comum.
+    maior = previsoes.drop_duplicates("pessoa")["real"].value_counts(normalize=True).max()
+    referencia = 2 * maior / (1 + maior) / 3
+
+    grafico_f1(resumo, referencia, saida / "f1_macro.png")
     grafico_recall(resumo, saida / "recall_por_classe.png")
-    grafico_confusao(previsoes, com_pesos.iloc[0].modelo, saida / "matriz_confusao.png")
-    print(resumo[["modelo", "estrategia", "divisoes", "f1_macro", "f1_macro_ic_inf",
-                  "f1_macro_ic_sup", "acuracia_balanceada", "auc_macro", "brier", "acuracia",
-                  "recall_normal", "recall_pre", "recall_diabetes", "precisao_pre",
-                  "precisao_diabetes", "f1_pre", "f1_diabetes"]].round(3).to_string(index=False))
-    print(modelos.round(4).to_string(index=False))
+    grafico_confusao(previsoes, melhor, saida / "matriz_confusao.png")
+    matrizes_csv(previsoes, saida / "matrizes_confusao.csv")
+    print(resumo.drop(columns=[c for c in resumo if c.startswith("auc_pr")])
+          .round(3).T.to_string())
+    print(comparacao.round(3).to_string(index=False))
+    print(f"Melhor na validação: {melhor}. Sempre a classe mais comum: F1 {referencia:.3f}")
 
 
 if __name__ == "__main__":
