@@ -1,0 +1,11 @@
+{
+ "modelo": "comite_hard",
+ "estrategia": "pesos",
+ "parametros": {
+  "voting": "hard"
+ },
+ "f1_macro_validacao": 0.4757221132261181,
+ "f1_macro_validacao_dp": 0.015827290876931344,
+ "empates_no_teste": 65,
+ "votos_unanimes_no_teste": 387
+}

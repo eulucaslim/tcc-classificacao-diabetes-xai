@@ -1,0 +1,9 @@
+{
+ "modelo": "comite_soft",
+ "estrategia": "pesos",
+ "parametros": {
+  "voting": "soft"
+ },
+ "f1_macro_validacao": 0.4834123245242242,
+ "f1_macro_validacao_dp": 0.020013500818386726
+}

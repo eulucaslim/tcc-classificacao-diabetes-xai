@@ -2,6 +2,12 @@ modelo,estrategia,classe_real,previsto_normal,previsto_pre,previsto_diabetes
 arvore_decisao,pesos,normal,309,60,128
 arvore_decisao,pesos,pre,247,92,277
 arvore_decisao,pesos,diabetes,11,14,47
+comite_hard,pesos,normal,308,175,14
+comite_hard,pesos,pre,223,337,56
+comite_hard,pesos,diabetes,10,31,31
+comite_soft,pesos,normal,292,193,12
+comite_soft,pesos,pre,193,381,42
+comite_soft,pesos,diabetes,7,38,27
 random_forest,nenhuma,normal,235,261,1
 random_forest,nenhuma,pre,129,486,1
 random_forest,nenhuma,diabetes,5,66,1

@@ -23,7 +23,10 @@ PASTA = Path(__file__).resolve().parent
 CLASSES = ["Normal", "Pré-diabetes", "Diabetes"]
 CHAVES = ["normal", "pre", "diabetes"]
 NOMES = {"regressao_logistica": "Regressão Logística", "arvore_decisao": "Árvore de Decisão",
-         "random_forest": "Random Forest", "svm": "SVM", "xgboost": "XGBoost"}
+         "random_forest": "Random Forest", "svm": "SVM", "xgboost": "XGBoost",
+         "comite_hard": "Comitê (Hard Voting)",
+         "comite_soft": "Comitê (Soft Voting)"}
+COMITES = ["comite_hard", "comite_soft"]
 ESTRATEGIAS = {"nenhuma": "Sem correção", "pesos": "Pesos por classe", "smotenc": "SMOTENC"}
 REFERENCIA = "regressao_logistica"
 TINTA, CINZA = "#191919", "#666666"
@@ -32,18 +35,21 @@ CORES = ["#257de0", "#f47230", "#00b894"]  # normal, pré-diabetes, diabetes
 
 def metricas(d):
     real, previsto = d["real"].to_numpy(), d["previsto"].to_numpy()
-    p = d[["p_normal", "p_pre", "p_diabetes"]].to_numpy()
-    p = p / p.sum(axis=1, keepdims=True)
-    um = np.eye(3)[real]
     pr, rc, f1, _ = precision_recall_fscore_support(real, previsto, labels=[0, 1, 2],
                                                     average=None, zero_division=0)
     m = {"f1_macro": f1.mean(), "acuracia_balanceada": balanced_accuracy_score(real, previsto),
-         "auc_macro": roc_auc_score(real, p, multi_class="ovr", average="macro"),
-         "brier": ((p - um) ** 2).sum(axis=1).mean(),  # soma nas 3 classes, de 0 a 2
-         "acuracia": accuracy_score(real, previsto)}
+         "auc_macro": np.nan, "brier": np.nan, "acuracia": accuracy_score(real, previsto)}
     for i, c in enumerate(CHAVES):
-        m |= {f"recall_{c}": rc[i], f"precisao_{c}": pr[i], f"f1_{c}": f1[i],
-              f"auc_pr_{c}": average_precision_score(um[:, i], p[:, i])}
+        m |= {f"recall_{c}": rc[i], f"precisao_{c}": pr[i], f"f1_{c}": f1[i]}
+    p = d[["p_normal", "p_pre", "p_diabetes"]].to_numpy()
+    if np.isnan(p).any():  # o Hard Voting só dá a classe, sem probabilidades
+        return m
+    p = p / p.sum(axis=1, keepdims=True)
+    um = np.eye(3)[real]
+    m["auc_macro"] = roc_auc_score(real, p, multi_class="ovr", average="macro")
+    m["brier"] = ((p - um) ** 2).sum(axis=1).mean()  # soma nas 3 classes, de 0 a 2
+    for i, c in enumerate(CHAVES):
+        m[f"auc_pr_{c}"] = average_precision_score(um[:, i], p[:, i])
     return m
 
 
@@ -94,7 +100,7 @@ def limpar(ax):
 
 def grafico_f1(resumo, referencia, arquivo):
     d = resumo[resumo.estrategia == "pesos"].sort_values("f1_macro")
-    fig, ax = plt.subplots(figsize=(7.5, 3.4))
+    fig, ax = plt.subplots(figsize=(7.5, 0.4 + 0.6 * len(d)))
     y = np.arange(len(d))
     ax.hlines(y, d.f1_macro_ic_inf, d.f1_macro_ic_sup, color=CORES[0], lw=2)
     ax.plot(d.f1_macro, y, "o", color=CORES[0], ms=9, mec="white", mew=2)
@@ -116,13 +122,14 @@ def grafico_f1(resumo, referencia, arquivo):
 
 def grafico_recall(resumo, arquivo):
     d = resumo[resumo.estrategia == "pesos"]
-    fig, ax = plt.subplots(figsize=(7.5, 3.6))
+    fig, ax = plt.subplots(figsize=(1.5 * len(d), 3.6))
     for i, (c, nome) in enumerate(zip(CHAVES, CLASSES)):
         x = np.arange(len(d)) + (i - 1) * 0.27
         b = ax.bar(x, d[f"recall_{c}"], 0.25, color=CORES[i], label=nome)
         ax.bar_label(b, [f"{v:.0%}" for v in d[f"recall_{c}"]], fontsize=8, color=TINTA, padding=2)
     ax.set_xticks(range(len(d)), [NOMES[m].replace("Regressão ", "Regressão\n")
                                  .replace("Árvore de ", "Árvore de\n")
+                                 .replace("Comitê ", "Comitê\n")
                                  for m in d.modelo])
     ax.set_yticks([])
     ax.set_ylabel("Recall (casos reais encontrados)", color=CINZA)
@@ -188,6 +195,10 @@ def main():
     pares = [((m, "pesos"), (REFERENCIA, "pesos")) for m in com_pesos.modelo if m != REFERENCIA]
     pares += [((melhor, "pesos"), (m, "pesos")) for m in com_pesos.modelo
               if m not in (melhor, REFERENCIA)]
+    # Cada comitê contra os modelos individuais, sem repetir pares.
+    pares += [((c, "pesos"), (m, "pesos")) for c in COMITES if c in set(com_pesos.modelo)
+              for m in com_pesos.modelo if m not in COMITES + [REFERENCIA, melhor]
+              and c != melhor]
     comparacao = comparar(resumo, boot, pares)
     comparacao.to_csv(saida / "comparacao_modelos.csv", index=False, float_format="%.4f")
     completos = [m for m, g in resumo.groupby("modelo") if len(g) == 3]
@@ -211,7 +222,12 @@ def main():
 
     grafico_f1(resumo, referencia, saida / "f1_macro.png")
     grafico_recall(resumo, saida / "recall_por_classe.png")
-    grafico_confusao(previsoes, melhor, saida / "matriz_confusao.png")
+    individuais = com_pesos[~com_pesos.modelo.isin(COMITES)]
+    individual = individuais.loc[individuais.f1_macro_validacao.idxmax(), "modelo"]
+    grafico_confusao(previsoes, individual, saida / "matriz_confusao.png")
+    for m in COMITES:
+        if m in set(com_pesos.modelo):
+            grafico_confusao(previsoes, m, saida / f"matriz_confusao_{m}.png")
     matrizes_csv(previsoes, saida / "matrizes_confusao.csv")
     print(resumo.drop(columns=[c for c in resumo if c.startswith("auc_pr")])
           .round(3).T.to_string())
