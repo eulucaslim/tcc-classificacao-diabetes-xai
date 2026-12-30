@@ -1,0 +1,16 @@
+modelo,estrategia,classe_real,previsto_normal,previsto_pre,previsto_diabetes
+arvore_decisao,pesos,normal,745,0,0
+arvore_decisao,pesos,pre,0,923,1
+arvore_decisao,pesos,diabetes,0,0,108
+random_forest,pesos,normal,745,0,0
+random_forest,pesos,pre,0,922,2
+random_forest,pesos,diabetes,0,0,108
+regressao_logistica,pesos,normal,639,106,0
+regressao_logistica,pesos,pre,146,691,87
+regressao_logistica,pesos,diabetes,0,8,100
+svm,pesos,normal,629,116,0
+svm,pesos,pre,141,757,26
+svm,pesos,diabetes,0,25,83
+xgboost,pesos,normal,745,0,0
+xgboost,pesos,pre,0,923,1
+xgboost,pesos,diabetes,0,0,108

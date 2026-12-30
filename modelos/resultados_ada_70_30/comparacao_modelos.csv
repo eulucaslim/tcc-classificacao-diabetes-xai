@@ -1,0 +1,16 @@
+a,b,diferenca_f1_macro,ic_inf,ic_sup
+random_forest / pesos,regressao_logistica / pesos,0.0803,0.0485,0.1092
+comite_hard / pesos,regressao_logistica / pesos,0.0671,0.0394,0.0924
+xgboost / pesos,regressao_logistica / pesos,0.0520,0.0238,0.0817
+svm / pesos,regressao_logistica / pesos,0.0436,0.0125,0.0727
+comite_soft / pesos,regressao_logistica / pesos,0.0371,0.0096,0.0643
+arvore_decisao / pesos,regressao_logistica / pesos,-0.0443,-0.0708,-0.0183
+comite_hard / pesos,random_forest / pesos,-0.0131,-0.0324,0.0079
+comite_hard / pesos,xgboost / pesos,0.0151,-0.0089,0.0393
+comite_hard / pesos,svm / pesos,0.0235,0.0001,0.0487
+comite_hard / pesos,comite_soft / pesos,0.0301,0.0099,0.0520
+comite_hard / pesos,arvore_decisao / pesos,0.1115,0.0814,0.1402
+comite_soft / pesos,random_forest / pesos,-0.0432,-0.0679,-0.0168
+comite_soft / pesos,xgboost / pesos,-0.0149,-0.0441,0.0133
+comite_soft / pesos,svm / pesos,-0.0065,-0.0363,0.0244
+comite_soft / pesos,arvore_decisao / pesos,0.0814,0.0542,0.1070

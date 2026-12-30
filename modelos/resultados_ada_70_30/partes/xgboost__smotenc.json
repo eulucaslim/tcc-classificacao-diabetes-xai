@@ -1,0 +1,14 @@
+{
+ "modelo": "xgboost",
+ "estrategia": "smotenc",
+ "parametros": {
+  "colsample_bytree": 0.5202167947692157,
+  "learning_rate": 0.10272895855528827,
+  "max_depth": 3,
+  "min_child_weight": 10,
+  "n_estimators": 479,
+  "subsample": 0.7323674280979913
+ },
+ "f1_macro_validacao": 0.4614430583500037,
+ "f1_macro_validacao_dp": 0.020863440918974775
+}

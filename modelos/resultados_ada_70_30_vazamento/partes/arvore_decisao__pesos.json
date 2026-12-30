@@ -1,0 +1,10 @@
+{
+ "modelo": "arvore_decisao",
+ "estrategia": "pesos",
+ "parametros": {
+  "max_depth": 6,
+  "min_samples_leaf": 6
+ },
+ "f1_macro_validacao": 0.9905137531736257,
+ "f1_macro_validacao_dp": 0.004879372111326273
+}

@@ -29,7 +29,7 @@ Investigar a classificação multiclasse de diabetes, pré-diabetes e não diabe
 - [x] Treinamento e avaliação preliminares de cinco modelos
 - [x] Interpretação preliminar das previsões
 - [x] Critério de pré-diabetes: jejum de 100 a 125 mg/dL ou HbA1c de 5,7% a 6,4%
-- [x] Novo treino com divisão de 80% para treino e 20% para teste
+- [x] Novo treino com divisão de 70% para treino e 30% para teste (substitui a rodada de 80% e 20%)
 - [x] Aprendizado em Comitê (Hard e Soft Voting) com os cinco modelos
 - [ ] Confirmação do critério e das variáveis com a orientação
 - [ ] Resultados finais

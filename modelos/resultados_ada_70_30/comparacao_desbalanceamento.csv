@@ -1,0 +1,10 @@
+a,b,diferenca_f1_macro,ic_inf,ic_sup
+random_forest / pesos,random_forest / nenhuma,0.0910,0.0584,0.1224
+random_forest / smotenc,random_forest / nenhuma,0.0694,0.0406,0.0983
+random_forest / pesos,random_forest / smotenc,0.0216,-0.0066,0.0467
+regressao_logistica / pesos,regressao_logistica / nenhuma,-0.0258,-0.0559,0.0045
+regressao_logistica / smotenc,regressao_logistica / nenhuma,-0.0231,-0.0527,0.0072
+regressao_logistica / pesos,regressao_logistica / smotenc,-0.0028,-0.0184,0.0127
+xgboost / pesos,xgboost / nenhuma,0.0355,0.0075,0.0662
+xgboost / smotenc,xgboost / nenhuma,0.0422,0.0090,0.0765
+xgboost / pesos,xgboost / smotenc,-0.0067,-0.0306,0.0187

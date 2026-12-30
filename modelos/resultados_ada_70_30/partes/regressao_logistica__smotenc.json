@@ -1,0 +1,9 @@
+{
+ "modelo": "regressao_logistica",
+ "estrategia": "smotenc",
+ "parametros": {
+  "C": 14.528246637516036
+ },
+ "f1_macro_validacao": 0.4065866078555209,
+ "f1_macro_validacao_dp": 0.010863870728063054
+}

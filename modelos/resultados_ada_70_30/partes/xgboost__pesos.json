@@ -1,0 +1,14 @@
+{
+ "modelo": "xgboost",
+ "estrategia": "pesos",
+ "parametros": {
+  "colsample_bytree": 0.6154469128110744,
+  "learning_rate": 0.03483818023841825,
+  "max_depth": 5,
+  "min_child_weight": 7,
+  "n_estimators": 363,
+  "subsample": 0.7103165563345655
+ },
+ "f1_macro_validacao": 0.47509134273857534,
+ "f1_macro_validacao_dp": 0.01234015647775433
+}

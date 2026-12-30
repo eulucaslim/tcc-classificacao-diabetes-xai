@@ -2,7 +2,7 @@
 
 Uso: python comite.py            # depois de python treinar.py
 
-Usa a mesma divisão 80/20 e os hiperparâmetros já escolhidos por treinar.py, com um
+Usa a mesma divisão de treino e teste e os hiperparâmetros já escolhidos por treinar.py, com um
 voto de peso igual por modelo:
 
 - Hard Voting: cada modelo vota em uma classe e vence a mais votada. Em caso de
@@ -22,7 +22,7 @@ from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import VotingClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 
-from treinar import DADOS, MODELOS, SAIDA, SEMENTE, carregar, criar_pipeline, dividir
+from treinar import DADOS, MODELOS, SAIDA, SEMENTE, TESTE, carregar, criar_pipeline, dividir
 
 INTEIROS = ("n_estimators", "max_depth", "min_samples_leaf", "min_child_weight")
 
@@ -45,11 +45,12 @@ def main():
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--dados", type=Path, default=DADOS)
     p.add_argument("--saida", type=Path, default=SAIDA)
+    p.add_argument("--teste", type=float, default=TESTE, help="fração de teste")
     a = p.parse_args()
 
     warnings.filterwarnings("ignore", category=FutureWarning)
     X, y = carregar(a.dados)
-    treino, teste = dividir(X, y)
+    treino, teste = dividir(X, y, a.teste)
     Xt, yt, partes = X.iloc[treino], y.iloc[treino], a.saida / "partes"
     # As mesmas 5 partes usadas para ajustar os modelos individuais.
     cv = StratifiedKFold(5, shuffle=True, random_state=SEMENTE)

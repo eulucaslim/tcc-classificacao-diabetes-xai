@@ -2,8 +2,8 @@
 
 Uso: python explicar.py --modelo xgboost [--estrategia pesos]
 
-Treina de novo com os 80% de treino, usando os hiperparâmetros já escolhidos por
-treinar.py, e explica só as pessoas do teste (20%). Para medir a estabilidade do
+Treina de novo com os dados de treino, usando os hiperparâmetros já escolhidos por
+treinar.py, e explica só as pessoas do teste. Para medir a estabilidade do
 ranking, repete o SHAP com o modelo treinado em 5 subconjuntos do treino.
 """
 import argparse
@@ -21,7 +21,7 @@ from scipy.stats import spearmanr
 from sklearn.model_selection import StratifiedKFold
 
 from avaliar import CINZA, CLASSES, CORES, NOMES, TINTA, limpar
-from treinar import CATEGORICAS, DADOS, SAIDA, SEMENTE, carregar, criar_pipeline, dividir
+from treinar import CATEGORICAS, DADOS, SAIDA, SEMENTE, TESTE, carregar, criar_pipeline, dividir
 
 ROTULOS = {
     "Gender": "Sexo", "Age": "Idade", "Height": "Altura", "BMI": "IMC", "waist1": "Cintura",
@@ -75,10 +75,11 @@ def main():
     p.add_argument("--estrategia", default="pesos")
     p.add_argument("--dados", type=Path, default=DADOS)
     p.add_argument("--saida", type=Path, default=SAIDA)
+    p.add_argument("--teste", type=float, default=TESTE, help="fração de teste")
     a = p.parse_args()
 
     X, y = carregar(a.dados)
-    treino, teste = dividir(X, y)
+    treino, teste = dividir(X, y, a.teste)
     arquivo = a.saida / "partes" / f"{a.modelo}__{a.estrategia}.json"
     inteiros = ("n_estimators", "max_depth", "min_samples_leaf", "min_child_weight")
     parametros = {f"modelo__{k}": int(v) if k in inteiros else v

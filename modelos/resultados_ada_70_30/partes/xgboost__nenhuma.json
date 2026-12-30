@@ -1,0 +1,14 @@
+{
+ "modelo": "xgboost",
+ "estrategia": "nenhuma",
+ "parametros": {
+  "colsample_bytree": 0.7229163764267956,
+  "learning_rate": 0.02517705400593095,
+  "max_depth": 4,
+  "min_child_weight": 8,
+  "n_estimators": 472,
+  "subsample": 0.8803345035229626
+ },
+ "f1_macro_validacao": 0.4424753368498557,
+ "f1_macro_validacao_dp": 0.013509801033321632
+}

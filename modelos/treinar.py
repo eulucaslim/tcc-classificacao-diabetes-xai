@@ -1,4 +1,4 @@
-"""Treina os modelos do TCC com 80% dos dados e testa nos 20% restantes.
+"""Treina os modelos do TCC com 70% dos dados e testa nos 30% restantes.
 
 Uso:
     python treinar.py                      # os cinco modelos, com pesos por classe
@@ -6,8 +6,10 @@ Uso:
     python treinar.py --rapido --saida teste    # só para ver se roda
 
 Para outros dados (outro critério ou o cenário com glicemia), passe --dados e --saida.
+Para outra divisão, passe --teste (0.2 reproduz a rodada de 80/20) e outra --saida, com
+o mesmo --teste também em comite.py e explicar.py.
 
-Divisão: 80% treino e 20% teste, estratificada por classe e com semente fixa. Os
+Divisão: 70% treino e 30% teste, estratificada por classe e com semente fixa. Os
 hiperparâmetros são escolhidos por validação cruzada de 5 partes só no treino.
 Imputação, padronização e SMOTENC ficam dentro do pipeline, então nunca veem o teste.
 
@@ -45,8 +47,9 @@ from xgboost import XGBClassifier
 PASTA = Path(__file__).resolve().parent
 DADOS = PASTA.parent / "datasets/xangai-li-2026/preparado/dados_ada_jejum_hba1c.csv"
 CATEGORICAS = ["Gender", "HbsAg", "DMfamilyHistory", "Smoking", "Drinking", "Tea"]
-SAIDA = PASTA / "resultados_ada"
+SAIDA = PASTA / "resultados_ada_70_30"
 SEMENTE = 42
+TESTE = 0.3
 
 
 class XGBComPesos(XGBClassifier):
@@ -126,17 +129,18 @@ def carregar(caminho):
     return dados.drop(columns="classe"), dados["classe"]
 
 
-def dividir(X, y):
-    """Posições de treino (80%) e teste (20%), iguais para todos os modelos."""
-    return train_test_split(np.arange(len(y)), test_size=0.2, stratify=y, random_state=SEMENTE)
+def dividir(X, y, fracao_teste=TESTE):
+    """Posições de treino e teste, iguais para todos os modelos."""
+    return train_test_split(np.arange(len(y)), test_size=fracao_teste, stratify=y,
+                            random_state=SEMENTE)
 
 
-def treinar_e_testar(X, y, nome, estrategia, pasta, n_iter):
+def treinar_e_testar(X, y, nome, estrategia, pasta, n_iter, fracao_teste):
     arquivo = pasta / f"{nome}__{estrategia}.csv"
     if arquivo.exists():
         return
     inicio = time.time()
-    treino, teste = dividir(X, y)
+    treino, teste = dividir(X, y, fracao_teste)
     Xt, yt = X.iloc[treino], y.iloc[treino]
     busca = ajustar(nome, estrategia, Xt, yt, SEMENTE, n_iter)
     proba = probabilidades(nome, busca, Xt, yt, X.iloc[teste])
@@ -162,6 +166,7 @@ def main():
     p.add_argument("--estrategia", nargs="+", default=["pesos"], choices=ESTRATEGIAS)
     p.add_argument("--dados", type=Path, default=DADOS)
     p.add_argument("--saida", type=Path, default=SAIDA)
+    p.add_argument("--teste", type=float, default=TESTE, help="fração de teste")
     p.add_argument("--nucleos", type=int, default=-1)
     p.add_argument("--rapido", action="store_true")
     a = p.parse_args()
@@ -171,7 +176,7 @@ def main():
     # Um treino por núcleo; dentro de cada treino, tudo roda em um núcleo só.
     Parallel(n_jobs=a.nucleos, batch_size=1, pre_dispatch="n_jobs")(
         delayed(treinar_e_testar)(X, y, nome, estrategia, a.saida / "partes",
-                                  2 if a.rapido else 20)
+                                  2 if a.rapido else 20, a.teste)
         for estrategia in a.estrategia for nome in a.modelos)
 
 

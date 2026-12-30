@@ -2,7 +2,7 @@
 
 Uso: python avaliar.py [--saida pasta]
 
-O melhor modelo é escolhido pelo F1 macro da validação cruzada no treino; o teste (20%)
+O melhor modelo é escolhido pelo F1 macro da validação cruzada no treino; o teste
 serve só para medir. Os intervalos de 95% vêm de bootstrap das pessoas do teste.
 """
 import argparse
@@ -113,7 +113,7 @@ def grafico_f1(resumo, referencia, arquivo):
     ax.set_yticks(y, [NOMES[m] for m in d.modelo])
     ax.set_ylim(-0.5, len(d) - 0.3)
     ax.xaxis.set_major_formatter(lambda v, _: f"{v:.2f}".replace(".", ","))
-    ax.set_xlabel("F1 macro no teste (20%) e intervalo de 95%", color=CINZA)
+    ax.set_xlabel("F1 macro no teste e intervalo de 95%", color=CINZA)
     limpar(ax)
     ax.tick_params(axis="y", labelcolor=TINTA)
     fig.savefig(arquivo, dpi=200, bbox_inches="tight")
@@ -177,7 +177,7 @@ def matrizes_csv(previsoes, arquivo):
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--saida", type=Path, default=PASTA / "resultados_ada")
+    p.add_argument("--saida", type=Path, default=PASTA / "resultados_ada_70_30")
     saida = p.parse_args().saida
     partes = sorted((saida / "partes").glob("*.csv"))
     previsoes = pd.concat([pd.read_csv(f) for f in partes], ignore_index=True)
@@ -225,9 +225,8 @@ def main():
     individuais = com_pesos[~com_pesos.modelo.isin(COMITES)]
     individual = individuais.loc[individuais.f1_macro_validacao.idxmax(), "modelo"]
     grafico_confusao(previsoes, individual, saida / "matriz_confusao.png")
-    for m in COMITES:
-        if m in set(com_pesos.modelo):
-            grafico_confusao(previsoes, m, saida / f"matriz_confusao_{m}.png")
+    for m in com_pesos.modelo:
+        grafico_confusao(previsoes, m, saida / f"matriz_confusao_{m}.png")
     matrizes_csv(previsoes, saida / "matrizes_confusao.csv")
     print(resumo.drop(columns=[c for c in resumo if c.startswith("auc_pr")])
           .round(3).T.to_string())

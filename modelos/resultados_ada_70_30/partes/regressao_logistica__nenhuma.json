@@ -1,0 +1,9 @@
+{
+ "modelo": "regressao_logistica",
+ "estrategia": "nenhuma",
+ "parametros": {
+  "C": 14.528246637516036
+ },
+ "f1_macro_validacao": 0.4338091551569157,
+ "f1_macro_validacao_dp": 0.010331115443752589
+}
